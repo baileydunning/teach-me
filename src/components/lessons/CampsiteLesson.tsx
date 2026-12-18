@@ -105,8 +105,9 @@ export default function CampsiteLesson({
             <Feedback tone="info" title="No designated sites near this route">
               <p>
                 Your route does not pass near a designated backpacking site.
-                Routes through Chesler Park, Elephant Canyon or Big Spring
-                Canyon pass several.
+                Routes into the backcountry canyons, such as Chesler Park, Big
+                Spring, Lost Canyon or Salt Creek, pass several. The short loops
+                from the paved road do not.
               </p>
               <button
                 type="button"

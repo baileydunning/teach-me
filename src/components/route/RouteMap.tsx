@@ -4,7 +4,7 @@ import MilesScale from "../map/MilesScale";
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { useMemo } from "react";
+import { useEffect } from "react";
 import {
   CircleMarker,
   MapContainer,
@@ -12,6 +12,7 @@ import {
   Polyline,
   TileLayer,
   Tooltip,
+  useMap,
 } from "react-leaflet";
 import { bounds, network } from "@/content/network";
 import { segmentById, type Route } from "@/lib/routes";
@@ -41,6 +42,17 @@ const COLORS = {
   preview: "#c2410c",
 };
 
+/** Zooms to the part of the network in play (route so far and its next options) when it changes. */
+function FitToFocus({ focus }: { focus: L.LatLngBounds | null }) {
+  const map = useMap();
+  const key = focus?.toBBoxString() ?? "";
+  useEffect(() => {
+    if (focus) map.fitBounds(focus.pad(0.15), { maxZoom: 15, animate: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, key]);
+  return null;
+}
+
 function campIcon(name: string, selected: boolean) {
   return L.divIcon({
     className: "",
@@ -64,16 +76,23 @@ export default function RouteMap(props: RouteMapProps) {
     onTilesLoaded,
   } = props;
   const tiles = useTileSources();
-  const coarsePointer = useMemo(
-    () => window.matchMedia("(pointer: coarse)").matches,
-    [],
-  );
 
   if (tiles.failed) return <RouteMapFallback {...props} />;
 
   const routeIds = new Set(route?.steps.map((s) => s.segmentId) ?? []);
   const [[s, w], [n, e]] = bounds(network.segments);
   const fit = L.latLngBounds([s, w], [n, e]).pad(0.08);
+  const focusSegments = [
+    ...(route?.steps.map((st) => st.segmentId) ?? []),
+    ...optionIds,
+  ];
+  const focusPoints = focusSegments.flatMap(
+    (id) => segmentById(network, id).geometry,
+  );
+  const focus =
+    focusPoints.length > 0
+      ? L.latLngBounds(focusPoints.map(([la, lo]) => [la, lo]))
+      : null;
 
   return (
     <div className="relative">
@@ -81,10 +100,9 @@ export default function RouteMap(props: RouteMapProps) {
         bounds={fit}
         maxBounds={fit.pad(0.3)}
         maxBoundsViscosity={1}
-        minZoom={12}
+        minZoom={11}
         maxZoom={17}
         scrollWheelZoom={false}
-        dragging={!coarsePointer}
         className="aspect-[4/5] w-full rounded-sm border border-line sm:aspect-[4/3]"
         aria-label="Topographic map of the curated Needles trail network. Use the lists beside the map to build your route."
       >
@@ -104,6 +122,7 @@ export default function RouteMap(props: RouteMapProps) {
           }}
         />
         <MilesScale />
+        <FitToFocus focus={focus} />
         <ContourOverlay />
         {network.segments.map((seg) => {
           const inRoute = routeIds.has(seg.id);

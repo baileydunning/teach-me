@@ -4,7 +4,6 @@ import MilesScale from "./MilesScale";
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { useMemo } from "react";
 import {
   Circle,
   CircleMarker,
@@ -14,11 +13,16 @@ import {
   TileLayer,
   Tooltip,
 } from "react-leaflet";
-import { needlesView, type NeedlesSite } from "@/content/needles";
+import { type NeedlesSite } from "@/content/needles";
 import MapFallback from "./MapFallback";
 import { useTileSources } from "./tiles";
 import ContourOverlay from "./ContourOverlay";
-import { network, springs, trailheads } from "@/content/network";
+import {
+  bounds as networkBounds,
+  network,
+  springs,
+  trailheads,
+} from "@/content/network";
 
 type Props = {
   sites: NeedlesSite[];
@@ -36,19 +40,16 @@ function pinIcon(letter: string, selected: boolean) {
 }
 
 /**
- * Real topographic map (USGS Topo, then OpenTopoMap) of the Chesler Park area. Navigation is limited to the area
- * around the markers, scroll-wheel zoom is off so the page scrolls normally,
- * and one-finger dragging is off on touch screens for the same reason.
+ * Real topographic map (USGS Topo, then OpenTopoMap) of the Needles. It opens
+ * on the four markers and can be dragged anywhere across the district's trail
+ * network. Scroll-wheel zoom is off so the page scrolls normally.
  * If tiles fail, a local schematic takes over so the exercise still works.
  */
 export default function TopoMap({ sites, selectedId, onSelect }: Props) {
   const tiles = useTileSources();
-  const coarsePointer = useMemo(
-    () => window.matchMedia("(pointer: coarse)").matches,
-    [],
-  );
 
-  const { south, west, north, east } = needlesView.bounds;
+  // Dragging is limited to the whole Needles trail network, not just the markers.
+  const [[south, west], [north, east]] = networkBounds(network.segments);
   const bounds = L.latLngBounds([south, west], [north, east]);
   const selected = sites.find((s) => s.id === selectedId);
 
@@ -62,14 +63,13 @@ export default function TopoMap({ sites, selectedId, onSelect }: Props) {
     <div className="relative">
       <MapContainer
         bounds={L.latLngBounds(sites.map((s) => [s.lat, s.lng])).pad(0.25)}
-        minZoom={12}
+        minZoom={11}
         maxZoom={17}
         maxBounds={bounds.pad(0.15)}
         maxBoundsViscosity={1}
         scrollWheelZoom={false}
-        dragging={!coarsePointer}
         className="aspect-[4/3] w-full rounded-sm border border-line sm:aspect-[16/10]"
-        aria-label="Topographic map of the Chesler Park area in the Needles District, with three lettered markers"
+        aria-label="Topographic map of the Needles District from Chesler Park to the Colorado River, with four lettered markers"
       >
         <TileLayer
           key={tiles.source.id}
@@ -82,7 +82,7 @@ export default function TopoMap({ sites, selectedId, onSelect }: Props) {
         />
         <MilesScale />
         <ContourOverlay />
-        {/* Trails, trailheads, campsites and a spring, for context around the three places. */}
+        {/* Trails, trailheads, campsites and a spring, for context around the four places. */}
         {network.segments.map((seg) => (
           <Polyline
             key={seg.id}

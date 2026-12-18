@@ -7,6 +7,8 @@
  * travelling along the bottom of the canyon; GNIS places its own Elephant
  * Canyon point at the canyon's mouth, far to the north. All three names are
  * printed on the USGS Topo basemap, so learners can find them by their labels.
+ * The Lower Red Lake Canyon point is on the OpenStreetMap Lower Red Lake Canyon
+ * Trail, about a mile above where it reaches the Colorado River.
  */
 
 export type SiteFeature = "canyon" | "summit" | "flat";
@@ -56,6 +58,16 @@ export const needlesSites: NeedlesSite[] = [
       "Contour lines bend into tight V shapes along the canyon, and the Vs point up-canyon, toward higher ground.",
     tripNote: "Canyon floors are where water collects and flows, so they can flood in a storm.",
   },
+  {
+    id: "lower-red-lake-canyon",
+    letter: "D",
+    name: "Lower Red Lake Canyon",
+    feature: "canyon",
+    lat: 38.156093,
+    lng: -109.901233,
+    pattern: "Contour lines crowd together on both walls and bend into Vs that point up-canyon, away from the Colorado River.",
+    tripNote: "This trail drops through the canyon to the Colorado River. Every foot you descend to the river you climb again on the way out.",
+  },
 ];
 
 export const featureLabel: Record<SiteFeature, string> = {
@@ -89,16 +101,14 @@ export const mapPrompts: MapPrompt[] = [
     question: "Find Elephant Canyon (marker C). What do the contours do along it?",
     hint: "Look where the lines cross the canyon floor. Do they bend sharply?",
   },
+  {
+    siteId: "lower-red-lake-canyon",
+    question: "Find Lower Red Lake Canyon (marker D), near the Colorado River. What do the contours show?",
+    hint: "Follow the trail toward the river. Which way do the bends in the lines point?",
+  },
 ];
 
-/** The map view, kept to the area around the three markers. */
+/** The area around the four markers, used by the no-tiles sketch. */
 export const needlesView = {
-  center: { lat: 38.1215, lng: -109.861 },
-  zoom: 14,
-  bounds: {
-    south: 38.095,
-    west: -109.91,
-    north: 38.148,
-    east: -109.812,
-  },
+  bounds: { south: 38.08, west: -109.95, north: 38.175, east: -109.8 },
 };

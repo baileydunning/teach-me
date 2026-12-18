@@ -96,7 +96,7 @@ export default function WaterLesson({
           aside={
             <>
               <h2 className="font-serif text-2xl font-semibold text-forest">
-                Plan what you carry
+                Planning your water
               </h2>
               <Lead>
                 Water is heavy, and in the Needles you cannot count on finding

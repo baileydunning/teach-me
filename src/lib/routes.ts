@@ -79,7 +79,8 @@ export function optionsFrom(network: TrailNetwork, nodeId: string): RouteOption[
   return network.segments.flatMap((segment) => {
     const options: RouteOption[] = [];
     if (segment.from === nodeId) options.push({ segment, reversed: false, toNode: segment.to });
-    if (segment.to === nodeId) options.push({ segment, reversed: true, toNode: segment.from });
+    // A loop that starts and ends at the same node is offered once.
+    if (segment.to === nodeId && segment.from !== nodeId) options.push({ segment, reversed: true, toNode: segment.from });
     return options;
   });
 }

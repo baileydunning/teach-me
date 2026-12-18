@@ -299,9 +299,10 @@ export default function LandformLesson({
                 Now, the real Needles
               </h2>
               <p className="leading-relaxed text-ink-soft">
-                This is the real USGS topographic map of the Chesler Park area.
-                Before your trip, find three places you will pass and read what
-                kind of ground they are.
+                This is the real USGS topographic map of the Needles, from
+                Chesler Park west to the Colorado River. Before your trip, find
+                four places you could pass and read what kind of ground they
+                are.
               </p>
 
               <div className="rounded-sm border border-line bg-paper p-4">
@@ -383,7 +384,7 @@ export default function LandformLesson({
                     )}
                     {isCorrect && allSolved && (
                       <p className="font-semibold">
-                        That&apos;s all three places.
+                        That&apos;s all four places.
                       </p>
                     )}
                   </>
@@ -445,8 +446,8 @@ export default function LandformLesson({
           <Caption>
             Basemap: USGS Topo from The National Map, with contours labeled in
             feet. Chesler Park and Elephant Hill locations from USGS GNIS; the
-            Elephant Canyon marker sits on the Elephant Canyon Trail. For
-            learning only, not for navigation.
+            Elephant Canyon and Lower Red Lake Canyon markers sit on those
+            trails. For learning only, not for navigation.
           </Caption>
         </LessonLayout>
       </section>

@@ -49,16 +49,27 @@ export default function WaterSources({ route, choice, onChoose }: Props) {
       aside={
         <>
           <h2 className="font-serif text-2xl font-semibold text-forest">
-            Find water on the map
+            Finding water
           </h2>
           <Lead>
-            Look for blue: springs are named in blue, and blue lines show where
-            water flows, at least sometimes.
+            On a topographic map, water is always blue. Each kind of blue means
+            something different.
           </Lead>
           <ul className="list-disc space-y-1.5 pl-5 leading-relaxed">
-            <li>The map marks Soda Spring near the Elephant Hill trailhead.</li>
             <li>
-              Blue dashed washes cross many of the trails in your network.
+              <span className="font-semibold">A named spring</span>, like Soda
+              Spring near the Elephant Hill trailhead (the blue dot on this
+              map).
+            </li>
+            <li>
+              <span className="font-semibold">A blue dashed line</span> is an
+              intermittent stream or wash. Many cross the trails in your
+              network, and they are usually dry.
+            </li>
+            <li>
+              <span className="font-semibold">A solid blue line</span> is a
+              stream that flows most of the year. Even these can run low in a
+              dry season.
             </li>
             <li>
               Reliable drinking water is at the trailhead end of your trip: NPS

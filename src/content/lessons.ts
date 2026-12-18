@@ -28,7 +28,7 @@ export const lessons: LessonMeta[] = [
     shortTitle: "Explore",
     objective: "Spotting canyons, high points and flats on a real map",
     story:
-      "Next, find Chesler Park, Elephant Hill and Elephant Canyon on the real map, and read what the ground is like at each one before you walk it.",
+      "Next, find Chesler Park, Elephant Hill, Elephant Canyon and Lower Red Lake Canyon on the real map, and read what the ground is like at each one before you walk it.",
   },
   {
     id: "route",
@@ -37,7 +37,7 @@ export const lessons: LessonMeta[] = [
     shortTitle: "Route",
     objective: "Linking real trails and reading their climbs",
     story:
-      "Now build your route from real trails. Start at a trailhead and add trails one junction at a time until you are back at a trailhead.",
+      "Now build your route from real trails, from any trailhead on the paved road. Add trails one junction at a time until you are back at a trailhead.",
   },
   {
     id: "campsite",
@@ -51,11 +51,11 @@ export const lessons: LessonMeta[] = [
   {
     id: "desert",
     number: 5,
-    title: "Prepare for the desert",
+    title: "Find and plan your water",
     shortTitle: "Water",
-    objective: "Planning water and what it weighs",
+    objective: "Finding water on the map and planning what to carry",
     story:
-      "Water sources here are unreliable, so you carry it all from the trailhead. Every liter adds about 2.2 lb to your pack.",
+      "First find where the map shows water, then decide how much to carry. In the Needles, the map and the ground do not always agree.",
   },
 ];
 

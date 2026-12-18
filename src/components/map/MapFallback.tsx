@@ -21,7 +21,7 @@ export default function MapFallback({ sites, selectedId, onSelect }: Props) {
     <div className="rounded-sm border border-line bg-paper-deep p-4">
       <p className="font-semibold">The map tiles could not load.</p>
       <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-        This sketch shows where the three markers sit relative to each other.
+        This sketch shows where the four markers sit relative to each other.
         Open &quot;Describe the map at each marker&quot; below to read what the
         contour lines show at each one.
       </p>

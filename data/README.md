@@ -4,36 +4,38 @@ All data is bundled. The app makes no trail or elevation requests at runtime.
 
 ## Raw downloads (`data/raw/`)
 
-**`osm-needles-subset.json`** holds OpenStreetMap trail segments, campsites and trailheads, retrieved on 2026-12-18. The OSM snapshot timestamp is stored in the file.
-
-The Overpass query used the bounding box 38.08 to 38.17 N, 109.92 to 109.78 W:
+**`osm-needles-network.json`** holds the trail network built from OpenStreetMap on 2026-12-18 (the OSM snapshot timestamp is in the file). It was queried in the bounding box 38.00 to 38.22 N, 110.00 to 109.70 W:
 
 ```
-[out:json];
-(way["highway"~"path|footway"](38.08,-109.92,38.17,-109.78);
- node["tourism"~"camp_site|camp_pitch"](38.08,-109.92,38.17,-109.78);
- node["highway"="trailhead"](38.08,-109.92,38.17,-109.78););
-out body geom;
+way["highway"~"^(path|footway)$"](38.00,-110.00,38.22,-109.70);
+way["highway"="track"](38.00,-110.00,38.22,-109.70);
+node["tourism"~"camp_site|camp_pitch"](38.00,-110.00,38.22,-109.70);
+node["highway"="trailhead"](38.00,-110.00,38.22,-109.70);
+node["natural"="spring"](38.00,-110.00,38.22,-109.70);
 ```
 
-From the 33 ways returned, I curated 9 segments:
-- Ways were split only at OSM nodes shared between ways. Shared nodes are how OSM records a real connection, so crossing lines alone never create a junction.
-- Where the third trail at a junction is outside the subset (Devils Kitchen, Wooden Shoe Canyon), the two pieces on either side were merged, so every remaining junction is a real choice point.
-- Geometry is kept at full OSM resolution, rounded to 6 decimal places. It was transferred with per-segment checksums.
+How the network was built (also recorded in the file's `curation` field):
 
-**`usgs-elevation-samples.json`** holds elevations every ~50 m along each segment. They come from the USGS Elevation Point Query Service (`epqs.nationalmap.gov/v1/json`, 3DEP, 1 m lidar resolution, meters). Junction elevations match exactly across the segments that meet there.
+- Ways were split only at OSM nodes shared between ways. Shared nodes are how OSM records a real connection, so lines that only cross never make a junction.
+- Only the parts reachable from the paved-road trailheads were kept: Elephant Hill, Salt Flat and Salt Flat Loop B, Big Spring Canyon Overlook, Slickrock, Pothole Point, Cave Spring and Roadside Ruin.
+- 4WD roads (`highway=track`) were kept only where Devils Lane links hiking trails (Devils Kitchen, Lower Red Lake Canyon, Cyclone Canyon). Segments that run partly on it say so in their names.
+- Dead-end spurs under 250 m (side viewpoints and campsite spurs) and unnamed dead ends were removed, except the Confluence Overlook spur. Junctions closer than 120 m were merged, and where that moved a segment end, the junction point was added so every segment ends exactly on its node.
+- Geometry is simplified with a 2 m Douglas-Peucker tolerance.
+- The file was built in a browser (the build sandbox cannot reach OSM or USGS) and saved as one JSON file, so nothing was retyped.
+
+**`usgs-elevation-samples.json`** holds elevations evenly spaced about every 50 m along each segment, from the USGS Elevation Point Query Service (`epqs.nationalmap.gov/v1/json`, 3DEP, 1 m lidar, meters).
 
 ## Processing
 
 `npm run data` runs `scripts/build-trail-network.mjs`, which:
-- assigns the hand-checked junction names (in `NODE_INFO`)
-- recomputes segment lengths from the geometry and checks them against the elevation sample distances
-- fails if any junction joins fewer than three segment ends
-- keeps designated backpacking sites (CP, EC and BS) within 450 m of the network
+
+- recomputes segment lengths from the geometry and spreads the elevation samples along them
+- fails if a segment does not end on its node, a node is unused, or a junction joins fewer than three segment ends
+- keeps designated backpacking sites (two letters and a number, such as CP3) within 450 m of a trail, and named springs within 600 m
 
 ## Outputs
 
-- `needles-trail-network.json`: nodes, segments and campsites, imported by the app
+- `needles-trail-network.json`: nodes, segments, campsites and springs, imported by the app
 - `needles-campsites.json`: the campsite list
 - `needles-trails.geojson`: the curated segments, viewable in any GIS tool
 

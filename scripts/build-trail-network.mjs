@@ -1,42 +1,28 @@
 #!/usr/bin/env node
 /**
- * Builds the compact trail network used by the app from the raw downloads in
+ * Builds the trail network used by the app from the raw downloads in
  * data/raw/. Run with: npm run data
  *
  * Inputs (see data/README.md for how they were retrieved):
- *   data/raw/osm-needles-subset.json   OpenStreetMap trail segments, junction node IDs, campsites, trailheads
- *   data/raw/usgs-elevation-samples.json  USGS 3DEP elevations sampled every ~50 m along each segment
+ *   data/raw/osm-needles-network.json     OpenStreetMap trail segments split at junctions, named nodes,
+ *                                         campsites and springs
+ *   data/raw/usgs-elevation-samples.json  USGS 3DEP elevations sampled about every 50 m along each segment
  *
  * Outputs:
- *   data/needles-trails.geojson        curated trail segments as GeoJSON (for inspection in any GIS tool)
- *   data/needles-campsites.json        designated backpacking sites near the curated network
- *   data/needles-trail-network.json    nodes + segments + campsites, imported by the app
+ *   data/needles-trails.geojson        trail segments as GeoJSON (for inspection in any GIS tool)
+ *   data/needles-campsites.json        designated backpacking sites near the network
+ *   data/needles-trail-network.json    nodes, segments, campsites and springs, imported by the app
  */
 import { readFileSync, writeFileSync } from "node:fs";
 
-const raw = JSON.parse(readFileSync("data/raw/osm-needles-subset.json", "utf8"));
+const raw = JSON.parse(readFileSync("data/raw/osm-needles-network.json", "utf8"));
 const elevation = JSON.parse(readFileSync("data/raw/usgs-elevation-samples.json", "utf8"));
 
-/**
- * Manually curated node names. Connectivity comes from shared OSM node IDs
- * (two ways only connect where they share a node), not from lines crossing.
- * Each junction below was checked: its segments start or end on that exact node.
- */
-const NODE_INFO = {
-  83698324: { id: "elephant-hill-th", kind: "trailhead", name: "Elephant Hill Trailhead" },
-  759307342: { id: "salt-flat-th", kind: "trailhead", name: "Salt Flat Trailhead (formerly Squaw Flat)" },
-  298467684: { id: "jct-north-connector", kind: "junction", name: "Chesler Park Trail and North Connector junction" },
-  298467720: { id: "jct-elephant-north", kind: "junction", name: "Chesler Park Trail and Elephant Canyon junction (north)" },
-  298467754: { id: "jct-south-connector", kind: "junction", name: "Elephant Canyon and South Connector junction" },
-  5233164247: { id: "jct-elephant-south", kind: "junction", name: "Chesler Park Trail and Elephant Canyon junction (south)" },
-  2291854952: { id: "jct-big-spring", kind: "junction", name: "Big Spring Canyon and North Connector junction" },
-  298467916: { id: "druid-arch-end", kind: "trail-end", name: "Elephant Canyon trail end, below Druid Arch" },
-};
-
-/** Designated backpacking sites to offer; must be within this distance of the network. */
+/** Designated backpacking sites (two letters and a number, such as CP3) within this distance of a trail. */
 const MAX_CAMPSITE_OFFSET_M = 450;
-const CAMPSITE_PREFIXES = ["CP", "EC", "BS"];
-const CAMPSITE_AREAS = { CP: "Chesler Park", EC: "Elephant Canyon", BS: "Big Spring Canyon" };
+const BACKCOUNTRY_SITE = /^[A-Z]{2}\d$/;
+/** Named springs within this distance of a trail are shown on the maps. */
+const MAX_SPRING_OFFSET_M = 600;
 
 const R = 6371008.8;
 const rad = (d) => (d * Math.PI) / 180;
@@ -46,59 +32,79 @@ const hav = (a, b) => {
 };
 const round = (v, p) => Math.round(v * 10 ** p) / 10 ** p;
 
-const nodeIdFor = (osmId) => {
-  const info = NODE_INFO[osmId];
-  if (!info) throw new Error(`Segment endpoint ${osmId} has no curated node entry`);
-  return info.id;
-};
+const nodeIds = new Set(raw.nodes.map((n) => n.id));
 
 const segments = raw.segments.map((s) => {
+  if (!nodeIds.has(s.from) || !nodeIds.has(s.to)) throw new Error(`Segment ${s.id} ends at an unknown node`);
   const geometry = s.geometry;
   let length = 0;
   for (let i = 1; i < geometry.length; i++) length += hav(geometry[i - 1], geometry[i]);
-  const samples = elevation.segments[s.id];
-  if (!samples || samples.length < 2) throw new Error(`Missing elevation samples for ${s.id}`);
-  if (Math.abs(samples.at(-1)[0] - length) > 1) throw new Error(`Sample distances for ${s.id} do not match its length`);
+  const elev = elevation.segments[s.id];
+  if (!elev || elev.length < 2) throw new Error(`Missing elevation samples for ${s.id}`);
+  // Samples are evenly spaced along the segment, first point to last.
+  const samples = elev.map((e, k) => [round((length * k) / (elev.length - 1), 1), round(e, 1)]);
   return {
     id: s.id,
     name: s.name,
     osmWays: s.osmWays,
-    from: nodeIdFor(s.from),
-    to: nodeIdFor(s.to),
+    from: s.from,
+    to: s.to,
     lengthM: round(length, 1),
     geometry: geometry.map(([lat, lon]) => [round(lat, 6), round(lon, 6)]),
-    samples: samples.map(([d, e]) => [round(d, 1), round(e, 1)]),
+    samples,
   };
 });
 
-// Every curated node must be used, and every junction must join at least three segment ends.
+// Segment ends must sit on their nodes, every node must be used, and junctions must join three or more segment ends.
 const degree = {};
-for (const s of segments) for (const n of [s.from, s.to]) degree[n] = (degree[n] ?? 0) + 1;
-for (const info of Object.values(NODE_INFO)) {
-  if (!degree[info.id]) throw new Error(`Node ${info.id} is not used by any segment`);
-  if (info.kind === "junction" && degree[info.id] < 3) throw new Error(`Junction ${info.id} only has ${degree[info.id]} segment ends`);
+const nodeById = Object.fromEntries(raw.nodes.map((n) => [n.id, n]));
+for (const s of segments) {
+  for (const [id, p] of [
+    [s.from, s.geometry[0]],
+    [s.to, s.geometry.at(-1)],
+  ]) {
+    degree[id] = (degree[id] ?? 0) + 1;
+    const n = nodeById[id];
+    if (hav([n.lat, n.lon], p) > 1) throw new Error(`Segment ${s.id} does not end on node ${id}`);
+  }
+}
+for (const n of raw.nodes) {
+  if (!degree[n.id]) throw new Error(`Node ${n.id} is not used by any segment`);
+  if (n.kind === "junction" && degree[n.id] < 3) throw new Error(`Junction ${n.id} only has ${degree[n.id]} segment ends`);
 }
 
-const nodes = Object.entries(NODE_INFO).map(([osm, info]) => {
-  const seg = segments.find((s) => s.from === info.id) ?? segments.find((s) => s.to === info.id);
-  const [lat, lon] = seg.from === info.id ? seg.geometry[0] : seg.geometry.at(-1);
-  return { ...info, osmNode: Number(osm), lat, lon };
-});
+const nodes = raw.nodes.map(({ id, kind, name, osmNode, lat, lon }) => ({ id, kind, name, osmNode, lat, lon }));
 
-const allPoints = segments.flatMap((s) => s.geometry);
+const nearest = (lat, lon) => {
+  let best = { d: Infinity, seg: null };
+  for (const s of segments)
+    for (const p of s.geometry) {
+      const d = hav(p, [lat, lon]);
+      if (d < best.d) best = { d, seg: s };
+    }
+  return best;
+};
+
 const campsites = raw.campsites
-  .filter((c) => CAMPSITE_PREFIXES.some((p) => c.name.startsWith(p)))
-  .map((c) => ({
-    id: c.name.toLowerCase(),
-    name: c.name,
-    area: CAMPSITE_AREAS[c.name.slice(0, 2)],
-    osmNode: c.osm,
-    lat: c.lat,
-    lon: c.lon,
-    nearestTrailM: Math.round(Math.min(...allPoints.map((p) => hav(p, [c.lat, c.lon])))),
-  }))
+  .filter((c) => BACKCOUNTRY_SITE.test(c.name))
+  .map((c) => {
+    const near = nearest(c.lat, c.lon);
+    return {
+      id: c.name.toLowerCase(),
+      name: c.name,
+      area: `Off the ${near.seg.name.replace(/ \(.*\)$/, "").split(" and ")[0]}`,
+      osmNode: c.osm,
+      lat: c.lat,
+      lon: c.lon,
+      nearestTrailM: Math.round(near.d),
+    };
+  })
   .filter((c) => c.nearestTrailM <= MAX_CAMPSITE_OFFSET_M)
   .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+
+const springs = raw.springs
+  .map((s) => ({ ...s, nearestTrailM: Math.round(nearest(s.lat, s.lon).d) }))
+  .filter((s) => s.nearestTrailM <= MAX_SPRING_OFFSET_M);
 
 const sources = {
   trails:
@@ -110,7 +116,7 @@ const sources = {
   note: "The NPS Public Trails service returned no features for Canyonlands (UNITCODE 'CANY'), so OpenStreetMap is the trail source. Cross-check against the official NPS Needles District Trails and Roads map.",
 };
 
-writeFileSync("data/needles-trail-network.json", JSON.stringify({ sources, nodes, segments, campsites }) + "\n");
+writeFileSync("data/needles-trail-network.json", JSON.stringify({ sources, nodes, segments, campsites, springs }) + "\n");
 writeFileSync("data/needles-campsites.json", JSON.stringify({ sources, campsites }, null, 2) + "\n");
 writeFileSync(
   "data/needles-trails.geojson",
@@ -129,4 +135,4 @@ writeFileSync(
   ) + "\n",
 );
 
-console.log(`Wrote ${nodes.length} nodes, ${segments.length} segments, ${campsites.length} campsites.`);
+console.log(`Wrote ${nodes.length} nodes, ${segments.length} segments, ${campsites.length} campsites, ${springs.length} springs.`);

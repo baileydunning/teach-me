@@ -65,7 +65,10 @@ test("the Chesler Park loop is recognized as a loop through real junctions", () 
   const loop = build("elephant-hill-th", [
     "chesler-th-north",
     "chesler-north-ec",
-    "chesler-park-west",
+    "chesler-park-north",
+    "chesler-park-devils-kitchen",
+    "chesler-park-joint",
+    "chesler-park-south",
     "elephant-sc-chesler",
     "elephant-north-sc",
     "chesler-north-ec",
@@ -87,15 +90,47 @@ test("undo removes only the last step", () => {
 });
 
 test("campsites along a route are ordered by distance", () => {
-  const r = build("elephant-hill-th", ["chesler-th-north", "chesler-north-ec", "chesler-park-west"]);
+  const r = build("elephant-hill-th", ["chesler-th-north", "chesler-north-ec", "chesler-park-north", "chesler-park-devils-kitchen"]);
   const sites = campsitesAlongRoute(network, r, 450);
   assert.ok(sites.length > 0);
   for (let i = 1; i < sites.length; i++) assert.ok(sites[i].alongRouteM >= sites[i - 1].alongRouteM);
 });
 
 test("a loop with no repeated trail is a loop", () => {
-  const loop = build("salt-flat-th", ["bigspring-upper", "south-connector", "elephant-north-sc", "chesler-north-ec", "north-connector", "bigspring-upper"]);
+  const loop = build("salt-flat-th", [
+    "bigspring-salt-flat",
+    "bigspring-mid",
+    "bigspring-lower",
+    "south-connector",
+    "elephant-north-sc",
+    "chesler-north-ec",
+    "north-connector",
+    "bigspring-mid",
+    "bigspring-salt-flat",
+  ]);
   assert.equal(routeShape(network, loop), "lollipop");
-  const pure = build("jct-north-connector", ["chesler-north-ec", "elephant-north-sc", "south-connector", "north-connector"]);
+  const pure = build("jct-north-connector", ["chesler-north-ec", "elephant-north-sc", "south-connector", "bigspring-lower", "north-connector"]);
   assert.equal(routeEnd(network, pure), "jct-north-connector");
+});
+
+test("a trail that starts and ends at the same trailhead is a loop", () => {
+  const r = build("cave-spring-th", ["cave-spring-loop"]);
+  assert.equal(routeEnd(network, r), "cave-spring-th");
+  assert.equal(routeShape(network, r), "loop");
+});
+
+test("the Colorado River and the Confluence Overlook are reachable from Elephant Hill", () => {
+  const seen = new Set(["elephant-hill-th"]);
+  const queue = ["elephant-hill-th"];
+  while (queue.length) {
+    const n = queue.pop()!;
+    for (const o of optionsFrom(network, n)) {
+      if (!seen.has(o.toNode)) {
+        seen.add(o.toNode);
+        queue.push(o.toNode);
+      }
+    }
+  }
+  assert.ok(seen.has("colorado-river"));
+  assert.ok(seen.has("confluence-overlook"));
 });

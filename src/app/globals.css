@@ -39,6 +39,12 @@ body {
   outline-offset: 3px;
   border-radius: 2px;
 }
+/* Headings receive focus programmatically when a lesson changes, so screen
+   readers announce them. They are not interactive, so no ring is drawn. */
+h1[tabindex="-1"]:focus,
+h1[tabindex="-1"]:focus-visible {
+  outline: none;
+}
 
 /* Native range slider, styled but still the native control. */
 input[type="range"].topo-range {

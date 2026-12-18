@@ -1,7 +1,7 @@
 {
   "sources": {
     "trails": "OpenStreetMap contributors, via the Overpass API. Data © OpenStreetMap contributors, available under the Open Database License (ODbL).",
-    "osmSnapshot": "2026-12-18T21:09:03Z",
+    "osmSnapshot": "2026-12-18T22:32:35Z",
     "elevation": "U.S. Geological Survey 3D Elevation Program (3DEP), via the Elevation Point Query Service. Public domain.",
     "elevationResolutionM": 1,
     "note": "The NPS Public Trails service returned no features for Canyonlands (UNITCODE 'CANY'), so OpenStreetMap is the trail source. Cross-check against the official NPS Needles District Trails and Roads map."
@@ -10,7 +10,7 @@
     {
       "id": "bs1",
       "name": "BS1",
-      "area": "Big Spring Canyon",
+      "area": "Off the Big Spring Canyon Trail",
       "osmNode": 6806663173,
       "lat": 38.1363891,
       "lon": -109.8104818,
@@ -19,7 +19,7 @@
     {
       "id": "bs2",
       "name": "BS2",
-      "area": "Big Spring Canyon",
+      "area": "Off the Big Spring Canyon Trail",
       "osmNode": 6806663174,
       "lat": 38.1267861,
       "lon": -109.8124672,
@@ -28,7 +28,7 @@
     {
       "id": "cp1",
       "name": "CP1",
-      "area": "Chesler Park",
+      "area": "Off the Chesler Park Trail",
       "osmNode": 6806663180,
       "lat": 38.1140778,
       "lon": -109.8460596,
@@ -37,25 +37,25 @@
     {
       "id": "cp2",
       "name": "CP2",
-      "area": "Chesler Park",
+      "area": "Off the Joint Trail",
       "osmNode": 6806663176,
       "lat": 38.1054675,
       "lon": -109.8502283,
-      "nearestTrailM": 126
+      "nearestTrailM": 19
     },
     {
       "id": "cp3",
       "name": "CP3",
-      "area": "Chesler Park",
+      "area": "Off the Joint Trail",
       "osmNode": 6806663177,
       "lat": 38.1066798,
       "lon": -109.8505765,
-      "nearestTrailM": 97
+      "nearestTrailM": 96
     },
     {
       "id": "cp4",
       "name": "CP4",
-      "area": "Chesler Park",
+      "area": "Off the Chesler Park Trail",
       "osmNode": 6806663178,
       "lat": 38.107431,
       "lon": -109.8504723,
@@ -64,16 +64,25 @@
     {
       "id": "cp5",
       "name": "CP5",
-      "area": "Chesler Park",
+      "area": "Off the Chesler Park Trail",
       "osmNode": 6806663179,
       "lat": 38.1097603,
       "lon": -109.8524919,
       "nearestTrailM": 393
     },
     {
+      "id": "dp1",
+      "name": "DP1",
+      "area": "Off the Devils Kitchen Trail",
+      "osmNode": 6806770382,
+      "lat": 38.1299571,
+      "lon": -109.8632724,
+      "nearestTrailM": 99
+    },
+    {
       "id": "ec1",
       "name": "EC1",
-      "area": "Elephant Canyon",
+      "area": "Off the Chesler Park Trail",
       "osmNode": 6806663175,
       "lat": 38.1246358,
       "lon": -109.8399058,
@@ -82,7 +91,7 @@
     {
       "id": "ec2",
       "name": "EC2",
-      "area": "Elephant Canyon",
+      "area": "Off the Elephant Canyon Trail",
       "osmNode": 6806663181,
       "lat": 38.1148205,
       "lon": -109.8371808,
@@ -91,11 +100,74 @@
     {
       "id": "ec3",
       "name": "EC3",
-      "area": "Elephant Canyon",
+      "area": "Off the Elephant Canyon Trail",
       "osmNode": 6806663182,
       "lat": 38.1121219,
       "lon": -109.8374868,
-      "nearestTrailM": 27
+      "nearestTrailM": 29
+    },
+    {
+      "id": "lc1",
+      "name": "LC1",
+      "area": "Off the Salt Creek Canyon Trail",
+      "osmNode": 6806772943,
+      "lat": 38.1208846,
+      "lon": -109.7769405,
+      "nearestTrailM": 22
+    },
+    {
+      "id": "lc2",
+      "name": "LC2",
+      "area": "Off the Lost Canyon Trail",
+      "osmNode": 3885531162,
+      "lat": 38.1156197,
+      "lon": -109.783401,
+      "nearestTrailM": 84
+    },
+    {
+      "id": "lc3",
+      "name": "LC3",
+      "area": "Off the Lost Canyon Trail",
+      "osmNode": 6854066118,
+      "lat": 38.1093537,
+      "lon": -109.7948259,
+      "nearestTrailM": 44
+    },
+    {
+      "id": "sc3",
+      "name": "SC3",
+      "area": "Off the Salt Creek Canyon Trail",
+      "osmNode": 2741205682,
+      "lat": 38.0390713,
+      "lon": -109.7640202,
+      "nearestTrailM": 64
+    },
+    {
+      "id": "sc4",
+      "name": "SC4",
+      "area": "Off the Salt Creek Canyon Trail",
+      "osmNode": 2741247369,
+      "lat": 38.0553166,
+      "lon": -109.7707244,
+      "nearestTrailM": 43
+    },
+    {
+      "id": "ws1",
+      "name": "WS1",
+      "area": "Off the Wooden Shoe Canyon Trail",
+      "osmNode": 6854066130,
+      "lat": 38.1224162,
+      "lon": -109.799696,
+      "nearestTrailM": 31
+    },
+    {
+      "id": "ws2",
+      "name": "WS2",
+      "area": "Off the Lost Canyon Trail",
+      "osmNode": 6854066127,
+      "lat": 38.113509,
+      "lon": -109.804508,
+      "nearestTrailM": 36
     }
   ]
 }

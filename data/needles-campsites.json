@@ -1,0 +1,101 @@
+{
+  "sources": {
+    "trails": "OpenStreetMap contributors, via the Overpass API. Data © OpenStreetMap contributors, available under the Open Database License (ODbL).",
+    "osmSnapshot": "2026-12-18T21:09:03Z",
+    "elevation": "U.S. Geological Survey 3D Elevation Program (3DEP), via the Elevation Point Query Service. Public domain.",
+    "elevationResolutionM": 1,
+    "note": "The NPS Public Trails service returned no features for Canyonlands (UNITCODE 'CANY'), so OpenStreetMap is the trail source. Cross-check against the official NPS Needles District Trails and Roads map."
+  },
+  "campsites": [
+    {
+      "id": "bs1",
+      "name": "BS1",
+      "area": "Big Spring Canyon",
+      "osmNode": 6806663173,
+      "lat": 38.1363891,
+      "lon": -109.8104818,
+      "nearestTrailM": 35
+    },
+    {
+      "id": "bs2",
+      "name": "BS2",
+      "area": "Big Spring Canyon",
+      "osmNode": 6806663174,
+      "lat": 38.1267861,
+      "lon": -109.8124672,
+      "nearestTrailM": 34
+    },
+    {
+      "id": "cp1",
+      "name": "CP1",
+      "area": "Chesler Park",
+      "osmNode": 6806663180,
+      "lat": 38.1140778,
+      "lon": -109.8460596,
+      "nearestTrailM": 40
+    },
+    {
+      "id": "cp2",
+      "name": "CP2",
+      "area": "Chesler Park",
+      "osmNode": 6806663176,
+      "lat": 38.1054675,
+      "lon": -109.8502283,
+      "nearestTrailM": 126
+    },
+    {
+      "id": "cp3",
+      "name": "CP3",
+      "area": "Chesler Park",
+      "osmNode": 6806663177,
+      "lat": 38.1066798,
+      "lon": -109.8505765,
+      "nearestTrailM": 97
+    },
+    {
+      "id": "cp4",
+      "name": "CP4",
+      "area": "Chesler Park",
+      "osmNode": 6806663178,
+      "lat": 38.107431,
+      "lon": -109.8504723,
+      "nearestTrailM": 120
+    },
+    {
+      "id": "cp5",
+      "name": "CP5",
+      "area": "Chesler Park",
+      "osmNode": 6806663179,
+      "lat": 38.1097603,
+      "lon": -109.8524919,
+      "nearestTrailM": 393
+    },
+    {
+      "id": "ec1",
+      "name": "EC1",
+      "area": "Elephant Canyon",
+      "osmNode": 6806663175,
+      "lat": 38.1246358,
+      "lon": -109.8399058,
+      "nearestTrailM": 82
+    },
+    {
+      "id": "ec2",
+      "name": "EC2",
+      "area": "Elephant Canyon",
+      "osmNode": 6806663181,
+      "lat": 38.1148205,
+      "lon": -109.8371808,
+      "nearestTrailM": 84
+    },
+    {
+      "id": "ec3",
+      "name": "EC3",
+      "area": "Elephant Canyon",
+      "osmNode": 6806663182,
+      "lat": 38.1121219,
+      "lon": -109.8374868,
+      "nearestTrailM": 27
+    }
+  ]
+}

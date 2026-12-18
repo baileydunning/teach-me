@@ -17,7 +17,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="topo-texture min-h-full">{children}</body>
+      {/* Browser extensions (ColorZilla adds cz-shortcut-listen) can add
+          attributes to <body> before React loads. This only silences that
+          warning for <body>'s own attributes, not for its children. */}
+      <body className="topo-texture min-h-full" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }

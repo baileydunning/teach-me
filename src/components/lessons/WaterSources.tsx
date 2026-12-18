@@ -12,7 +12,7 @@ const RouteMap = dynamic(() => import("../route/RouteMap"), {
   ),
 });
 
-export type WaterPlanChoice = "refill-spring" | "carry-all" | "wash";
+export type WaterPlanChoice = "refill-spring" | "carry-all" | "wash" | "river";
 
 const choices: { id: WaterPlanChoice; label: string; feedback: string }[] = [
   {
@@ -32,7 +32,13 @@ const choices: { id: WaterPlanChoice; label: string; feedback: string }[] = [
     id: "wash",
     label: "Plan to fill up from the blue dashed washes along the trail",
     feedback:
-      "Blue dashed lines are intermittent streams. They carry water only some of the time, and are usually dry. They are a reason to watch for flash floods, not a water supply.",
+      "Blue dashed lines are intermittent streams. They carry water only some of the time and are often dry. They are a reason to watch for flash floods, not a water supply.",
+  },
+  {
+    id: "river",
+    label: "Hike down Lower Red Lake Canyon and refill from the Colorado River",
+    feedback:
+      "The river always has water, but NPS warns that its sediment makes it hard to purify, and most river runners carry in all their drinking water. It is also a 1,400 ft climb back out, so carry what you need.",
   },
 ];
 
@@ -58,18 +64,20 @@ export default function WaterSources({ route, choice, onChoose }: Props) {
           <ul className="list-disc space-y-1.5 pl-5 leading-relaxed">
             <li>
               <span className="font-semibold">A named spring</span>, like Soda
-              Spring near the Elephant Hill trailhead (the blue dot on this
-              map).
+              Spring near the Elephant Hill trailhead. The blue dots on this map
+              mark the named springs near your trails.
             </li>
             <li>
               <span className="font-semibold">A blue dashed line</span> is an
               intermittent stream or wash. Many cross the trails in your
-              network, and they are usually dry.
+              network. NPS says you may find water seasonally in many of the
+              canyons east of Chesler Park, but you cannot count on it.
             </li>
             <li>
-              <span className="font-semibold">A solid blue line</span> is a
-              stream that flows most of the year. Even these can run low in a
-              dry season.
+              <span className="font-semibold">A solid blue line</span> or a
+              blue-filled river flows all or most of the year. The Colorado
+              River, at the bottom of Lower Red Lake Canyon, is the big one
+              here.
             </li>
             <li>
               Reliable drinking water is at the trailhead end of your trip: NPS
@@ -112,8 +120,9 @@ export default function WaterSources({ route, choice, onChoose }: Props) {
     >
       <RouteMap route={route} optionIds={[]} springs={springs} />
       <p className="mt-3 text-sm text-ink-soft">
-        Spring location from the USGS Geographic Names Information System. Your
-        route from Lesson 3 is shown if you built one.
+        Soda Spring from the USGS Geographic Names Information System, other
+        springs from OpenStreetMap. Next, you will plan a route with this in
+        mind.
       </p>
     </LessonLayout>
   );

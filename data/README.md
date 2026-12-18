@@ -25,6 +25,8 @@ How the network was built (also recorded in the file's `curation` field):
 
 **`usgs-elevation-samples.json`** holds elevations evenly spaced about every 50 m along each segment, from the USGS Elevation Point Query Service (`epqs.nationalmap.gov/v1/json`, 3DEP, 1 m lidar, meters).
 
+**`osm-rivers.json`** holds the Colorado and Green River centerlines from OpenStreetMap (`way["waterway"="river"]["name"~"Colorado River|Green River"]`), simplified with a 15 m tolerance. They are drawn on the maps for orientation only.
+
 ## Processing
 
 `npm run data` runs `scripts/build-trail-network.mjs`, which:

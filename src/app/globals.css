@@ -202,3 +202,18 @@ input[type="range"].topo-range::-moz-range-thumb {
   left: 100%;
   transform: translateX(-0.4em);
 }
+
+/* Names for places the trails end at, such as the Colorado River. */
+.place-label {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.85);
+  color: var(--color-forest);
+  font: 600 12px/1.3 var(--font-sans);
+}
+.place-label-water {
+  color: #1f5f99;
+  font-style: italic;
+}

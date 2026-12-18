@@ -8,6 +8,8 @@ export const network = data as unknown as Omit<TrailNetwork, "campsites"> & {
   campsites: NetworkCampsite[];
   sources: Record<string, string | number>;
   springs: { id: string; name: string; lat: number; lon: number }[];
+  /** Colorado and Green River centerlines from OpenStreetMap, for orientation. */
+  rivers: { name: string; geometry: [number, number][] }[];
 };
 
 export const trailheads: TrailNode[] = network.nodes.filter((n) => n.kind === "trailhead");

@@ -7,6 +7,7 @@
  *   data/raw/osm-needles-network.json     OpenStreetMap trail segments split at junctions, named nodes,
  *                                         campsites and springs
  *   data/raw/usgs-elevation-samples.json  USGS 3DEP elevations sampled about every 50 m along each segment
+ *   data/raw/osm-rivers.json              Colorado and Green River centerlines, for orientation on the maps
  *
  * Outputs:
  *   data/needles-trails.geojson        trail segments as GeoJSON (for inspection in any GIS tool)
@@ -17,6 +18,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const raw = JSON.parse(readFileSync("data/raw/osm-needles-network.json", "utf8"));
 const elevation = JSON.parse(readFileSync("data/raw/usgs-elevation-samples.json", "utf8"));
+const riverData = JSON.parse(readFileSync("data/raw/osm-rivers.json", "utf8"));
 
 /** Designated backpacking sites (two letters and a number, such as CP3) within this distance of a trail. */
 const MAX_CAMPSITE_OFFSET_M = 450;
@@ -106,6 +108,8 @@ const springs = raw.springs
   .map((s) => ({ ...s, nearestTrailM: Math.round(nearest(s.lat, s.lon).d) }))
   .filter((s) => s.nearestTrailM <= MAX_SPRING_OFFSET_M);
 
+const rivers = riverData.rivers.map(({ name, osmWay, geometry }) => ({ name, osmWay, geometry }));
+
 const sources = {
   trails:
     "OpenStreetMap contributors, via the Overpass API. Data © OpenStreetMap contributors, available under the Open Database License (ODbL).",
@@ -116,7 +120,7 @@ const sources = {
   note: "The NPS Public Trails service returned no features for Canyonlands (UNITCODE 'CANY'), so OpenStreetMap is the trail source. Cross-check against the official NPS Needles District Trails and Roads map.",
 };
 
-writeFileSync("data/needles-trail-network.json", JSON.stringify({ sources, nodes, segments, campsites, springs }) + "\n");
+writeFileSync("data/needles-trail-network.json", JSON.stringify({ sources, nodes, segments, campsites, springs, rivers }) + "\n");
 writeFileSync("data/needles-campsites.json", JSON.stringify({ sources, campsites }, null, 2) + "\n");
 writeFileSync(
   "data/needles-trails.geojson",
@@ -135,4 +139,6 @@ writeFileSync(
   ) + "\n",
 );
 
-console.log(`Wrote ${nodes.length} nodes, ${segments.length} segments, ${campsites.length} campsites, ${springs.length} springs.`);
+console.log(
+  `Wrote ${nodes.length} nodes, ${segments.length} segments, ${campsites.length} campsites, ${springs.length} springs, ${rivers.length} river lines.`,
+);

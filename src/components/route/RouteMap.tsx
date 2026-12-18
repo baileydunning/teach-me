@@ -4,7 +4,7 @@ import MilesScale from "../map/MilesScale";
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   CircleMarker,
   MapContainer,
@@ -13,6 +13,7 @@ import {
   TileLayer,
   Tooltip,
   useMap,
+  useMapEvents,
 } from "react-leaflet";
 import { bounds, network } from "@/content/network";
 import { segmentById, type Route } from "@/lib/routes";
@@ -53,6 +54,27 @@ function FitToFocus({ focus }: { focus: L.LatLngBounds | null }) {
   return null;
 }
 
+/** Reports the map's zoom level, so labels can appear only once there is room for them. */
+function ZoomWatcher({ onZoom }: { onZoom: (z: number) => void }) {
+  const map = useMapEvents({ zoomend: () => onZoom(map.getZoom()) });
+  return null;
+}
+
+/** Places worth naming on the map that the trail network ends at. */
+const PLACE_LABELS = [
+  { nodeId: "colorado-river", text: "Colorado River", water: true },
+  { nodeId: "confluence-overlook", text: "Confluence Overlook", water: false },
+];
+
+function placeIcon(text: string, water: boolean) {
+  return L.divIcon({
+    className: "",
+    html: `<span class="place-label${water ? " place-label-water" : ""}">${text}</span>`,
+    iconSize: [0, 0],
+    iconAnchor: [-8, 10],
+  });
+}
+
 function campIcon(name: string, selected: boolean) {
   return L.divIcon({
     className: "",
@@ -76,12 +98,20 @@ export default function RouteMap(props: RouteMapProps) {
     onTilesLoaded,
   } = props;
   const tiles = useTileSources();
+  const [zoom, setZoom] = useState(12);
 
   if (tiles.failed) return <RouteMapFallback {...props} />;
 
   const routeIds = new Set(route?.steps.map((s) => s.segmentId) ?? []);
   const [[s, w], [n, e]] = bounds(network.segments);
-  const fit = L.latLngBounds([s, w], [n, e]).pad(0.08);
+  const all = L.latLngBounds([s, w], [n, e]);
+  // Open on the main trail area, from the Colorado River to Cave Spring. The long
+  // Salt Creek trail to the south is reached by dragging or zooming out.
+  const fit = L.latLngBounds(
+    network.nodes
+      .filter((node) => node.lat >= 38.06)
+      .map((node) => [node.lat, node.lon] as [number, number]),
+  ).pad(0.06);
   const focusSegments = [
     ...(route?.steps.map((st) => st.segmentId) ?? []),
     ...optionIds,
@@ -98,7 +128,7 @@ export default function RouteMap(props: RouteMapProps) {
     <div className="relative">
       <MapContainer
         bounds={fit}
-        maxBounds={fit.pad(0.3)}
+        maxBounds={all.pad(0.15)}
         maxBoundsViscosity={1}
         minZoom={11}
         maxZoom={17}
@@ -123,7 +153,16 @@ export default function RouteMap(props: RouteMapProps) {
         />
         <MilesScale />
         <FitToFocus focus={focus} />
+        <ZoomWatcher onZoom={setZoom} />
         <ContourOverlay />
+        {network.rivers.map((r) => (
+          <Polyline
+            key={r.name + r.geometry[0].join()}
+            positions={r.geometry}
+            interactive={false}
+            pathOptions={{ color: "#2f74b5", weight: 4, opacity: 0.75 }}
+          />
+        ))}
         {network.segments.map((seg) => {
           const inRoute = routeIds.has(seg.id);
           const isOption = optionIds.includes(seg.id);
@@ -194,11 +233,28 @@ export default function RouteMap(props: RouteMapProps) {
               fillOpacity: 1,
             }}
           >
-            <Tooltip permanent direction="right">
+            {/* Names stay on screen once zoomed in; zoomed out they would overlap. */}
+            <Tooltip
+              key={zoom >= 14 ? "on" : "off"}
+              permanent={zoom >= 14}
+              direction="right"
+            >
               {sp.name}
             </Tooltip>
           </CircleMarker>
         ))}
+        {PLACE_LABELS.map((p) => {
+          const node = network.nodes.find((x) => x.id === p.nodeId);
+          return node ? (
+            <Marker
+              key={p.nodeId}
+              position={[node.lat, node.lon]}
+              icon={placeIcon(p.text, p.water)}
+              interactive={false}
+              keyboard={false}
+            />
+          ) : null;
+        })}
         {campsites.map((c) => (
           <Marker
             key={`${c.id}-${c.id === selectedCampsiteId}`}

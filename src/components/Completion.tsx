@@ -184,7 +184,7 @@ export default function Completion({
                 onClick={() => onRevisit(3)}
                 className="font-semibold text-forest underline underline-offset-4"
               >
-                Build one in Lesson 3
+                Build one in Lesson 4
               </button>{" "}
               to complete your plan.
             </p>
@@ -197,7 +197,7 @@ export default function Completion({
                 onClick={() => onRevisit(4)}
                 className="font-semibold text-forest underline underline-offset-4"
               >
-                Pick one in Lesson 4
+                Pick one in Lesson 5
               </button>
               .
             </p>

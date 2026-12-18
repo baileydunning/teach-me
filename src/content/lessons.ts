@@ -1,4 +1,4 @@
-export type LessonId = "read" | "needles" | "route" | "campsite" | "desert";
+export type LessonId = "read" | "needles" | "desert" | "route" | "campsite";
 
 export type LessonMeta = {
   id: LessonId;
@@ -31,8 +31,17 @@ export const lessons: LessonMeta[] = [
       "Next, find Chesler Park, Elephant Hill, Elephant Canyon and Lower Red Lake Canyon on the real map, and read what the ground is like at each one before you walk it.",
   },
   {
-    id: "route",
+    id: "desert",
     number: 3,
+    title: "Find and plan your water",
+    shortTitle: "Water",
+    objective: "Finding water on the map and planning what to carry",
+    story:
+      "First find where the map shows water, then decide how much to carry. In the Needles, the map and the ground do not always agree.",
+  },
+  {
+    id: "route",
+    number: 4,
     title: "Build your route",
     shortTitle: "Route",
     objective: "Linking real trails and reading their climbs",
@@ -41,21 +50,12 @@ export const lessons: LessonMeta[] = [
   },
   {
     id: "campsite",
-    number: 4,
+    number: 5,
     title: "Find your campsite",
     shortTitle: "Camp",
     objective: "Choosing a designated site and splitting your days",
     story:
       "Overnight trips in the Needles use designated sites, like the five in Chesler Park. The site you pick sets how far you walk each day.",
-  },
-  {
-    id: "desert",
-    number: 5,
-    title: "Find and plan your water",
-    shortTitle: "Water",
-    objective: "Finding water on the map and planning what to carry",
-    story:
-      "First find where the map shows water, then decide how much to carry. In the Needles, the map and the ground do not always agree.",
   },
 ];
 

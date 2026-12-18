@@ -83,6 +83,30 @@ export default function TopoMap({ sites, selectedId, onSelect }: Props) {
         <MilesScale />
         <ContourOverlay />
         {/* Trails, trailheads, campsites and a spring, for context around the four places. */}
+        {network.rivers.map((r) => (
+          <Polyline
+            key={r.name + r.geometry[0].join()}
+            positions={r.geometry}
+            interactive={false}
+            pathOptions={{ color: "#2f74b5", weight: 4, opacity: 0.75 }}
+          />
+        ))}
+        {network.nodes
+          .filter((nd) => nd.id === "colorado-river")
+          .map((nd) => (
+            <Marker
+              key={nd.id}
+              position={[nd.lat, nd.lon]}
+              interactive={false}
+              keyboard={false}
+              icon={L.divIcon({
+                className: "",
+                html: '<span class="place-label place-label-water">Colorado River</span>',
+                iconSize: [0, 0],
+                iconAnchor: [-8, 10],
+              })}
+            />
+          ))}
         {network.segments.map((seg) => (
           <Polyline
             key={seg.id}

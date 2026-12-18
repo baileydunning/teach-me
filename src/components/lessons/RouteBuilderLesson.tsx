@@ -105,6 +105,8 @@ export default function RouteBuilderLesson({ route, onRouteChange }: Props) {
   >(null);
   // True once real topographic tiles load: then learners estimate numbers instead of picking a category.
   const [realMap, setRealMap] = useState(false);
+  // The trailhead the learner is pointing at in the list, pulsed on the map.
+  const [hoveredTrailhead, setHoveredTrailhead] = useState<string | null>(null);
 
   const end = route ? routeEnd(network, route) : null;
   const options = useMemo(() => (end ? optionsFrom(network, end) : []), [end]);
@@ -221,7 +223,14 @@ export default function RouteBuilderLesson({ route, onRouteChange }: Props) {
                   <button
                     key={th.id}
                     type="button"
-                    onClick={() => onRouteChange({ start: th.id, steps: [] })}
+                    onClick={() => {
+                      setHoveredTrailhead(null);
+                      onRouteChange({ start: th.id, steps: [] });
+                    }}
+                    onMouseEnter={() => setHoveredTrailhead(th.id)}
+                    onMouseLeave={() => setHoveredTrailhead(null)}
+                    onFocus={() => setHoveredTrailhead(th.id)}
+                    onBlur={() => setHoveredTrailhead(null)}
                     className="flex min-h-12 items-center gap-3 rounded-sm border-2 border-line bg-paper px-4 text-left font-semibold hover:border-forest-soft"
                   >
                     <span
@@ -477,6 +486,7 @@ export default function RouteBuilderLesson({ route, onRouteChange }: Props) {
         optionIds={preview ? [] : options.map((o) => o.segment.id)}
         previewId={preview?.segment.id ?? null}
         springs={springs}
+        pulseNodeId={route ? null : hoveredTrailhead}
         onSegment={(id) => {
           const o = options.find((x) => x.segment.id === id);
           if (o && !preview) openPreview(o);

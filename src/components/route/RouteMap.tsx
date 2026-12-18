@@ -32,6 +32,8 @@ export type RouteMapProps = {
   onSegment?: (id: string) => void;
   onTrailhead?: (id: string) => void;
   onCampsite?: (id: string) => void;
+  /** A node to draw attention to with a pulsing ring, such as a trailhead hovered in a list. */
+  pulseNodeId?: string | null;
   /** Called when the real topographic tiles start loading, so lessons can use them. */
   onTilesLoaded?: () => void;
 };
@@ -75,6 +77,33 @@ function placeIcon(text: string, water: boolean) {
   });
 }
 
+const pulseIcon = L.divIcon({
+  className: "",
+  html: '<span class="pulse-ring" aria-hidden="true"></span>',
+  iconSize: [24, 24],
+  iconAnchor: [12, 12],
+});
+
+/** A pulsing ring on a node. Pans the map if the node is out of view. */
+function Pulse({ nodeId }: { nodeId: string }) {
+  const map = useMap();
+  const node = network.nodes.find((n) => n.id === nodeId);
+  useEffect(() => {
+    if (node && !map.getBounds().pad(-0.05).contains([node.lat, node.lon]))
+      map.panTo([node.lat, node.lon]);
+  }, [map, node]);
+  if (!node) return null;
+  return (
+    <Marker
+      position={[node.lat, node.lon]}
+      icon={pulseIcon}
+      interactive={false}
+      keyboard={false}
+      zIndexOffset={1000}
+    />
+  );
+}
+
 function campIcon(name: string, selected: boolean) {
   return L.divIcon({
     className: "",
@@ -96,6 +125,7 @@ export default function RouteMap(props: RouteMapProps) {
     onTrailhead,
     onCampsite,
     onTilesLoaded,
+    pulseNodeId,
   } = props;
   const tiles = useTileSources();
   const [zoom, setZoom] = useState(12);
@@ -243,6 +273,7 @@ export default function RouteMap(props: RouteMapProps) {
             </Tooltip>
           </CircleMarker>
         ))}
+        {pulseNodeId && <Pulse nodeId={pulseNodeId} />}
         {PLACE_LABELS.map((p) => {
           const node = network.nodes.find((x) => x.id === p.nodeId);
           return node ? (

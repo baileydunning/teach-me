@@ -217,3 +217,39 @@ input[type="range"].topo-range::-moz-range-thumb {
   color: #1f5f99;
   font-style: italic;
 }
+
+/* Pulsing ring on the map for a trailhead hovered or focused in the list. */
+.pulse-ring {
+  position: relative;
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 3px solid var(--color-rock);
+  background: rgb(164 72 42 / 0.15);
+}
+.pulse-ring::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 3px solid var(--color-rock);
+  animation: pulse-ring 1.4s ease-out infinite;
+}
+@keyframes pulse-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-ring::after {
+    animation: none;
+    transform: scale(1.6);
+    opacity: 0.6;
+  }
+}

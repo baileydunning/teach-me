@@ -6,6 +6,7 @@ import type { Route } from "@/lib/routes";
 import { NPS_MIN_LITERS_PER_DAY } from "@/lib/water";
 import LessonShell from "./LessonShell";
 import Welcome from "./Welcome";
+import Completion from "./Completion";
 import ContourLesson from "./lessons/ContourLesson";
 import SlopeLesson, { type SlopeChoice } from "./lessons/SlopeLesson";
 import LandformLesson, {
@@ -24,15 +25,6 @@ const initialWater: WaterSettings = {
   people: 1,
   litersPerDay: NPS_MIN_LITERS_PER_DAY,
 };
-
-/** Shown for lessons whose code lands in a later commit. */
-function NotYetBuilt() {
-  return (
-    <p className="max-w-prose rounded-sm border border-line bg-paper-deep p-4 leading-relaxed">
-      This lesson is coming in the next commit.
-    </p>
-  );
-}
 
 /**
  * Owns all tutorial state. Every lesson's choices are lifted here so they
@@ -98,25 +90,14 @@ export default function Tutorial() {
 
   if (step === COMPLETION_STEP)
     return (
-      <main className="mx-auto max-w-3xl px-4 py-16">
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="font-serif text-4xl font-semibold text-forest outline-none"
-        >
-          Your trip plan
-        </h1>
-        <div className="mt-6">
-          <NotYetBuilt />
-        </div>
-        <button
-          type="button"
-          onClick={restart}
-          className="mt-6 min-h-11 font-semibold text-forest underline underline-offset-4"
-        >
-          Start over
-        </button>
-      </main>
+      <Completion
+        headingRef={headingRef}
+        route={route}
+        campsiteId={campsiteId}
+        water={water}
+        onRevisit={goTo}
+        onRestart={restart}
+      />
     );
 
   const lesson = lessons[step - 1];

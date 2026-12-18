@@ -128,7 +128,7 @@ export default function DistanceLesson({ answer, onAnswer }: Props) {
             </div>
             <Feedback
               tone={answer === null ? null : correct ? "correct" : "incorrect"}
-              title={correct ? "Good measuring" : "Measure again"}
+              title={correct ? "Correct" : "Measure again"}
             >
               {answer !== null &&
                 (correct ? (

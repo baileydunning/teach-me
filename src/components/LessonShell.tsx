@@ -97,7 +97,11 @@ export default function LessonShell({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-t from-[#132119]/95 via-[#132119]/55 to-[#132119]/5"
+          className="absolute inset-0 -z-10 bg-gradient-to-r from-[#132119]/90 via-[#132119]/55 to-[#132119]/0 md:via-[#132119]/45"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-gradient-to-t from-[#132119]/60 via-transparent to-transparent"
         />
         <div className="mx-auto flex min-h-[15rem] max-w-6xl flex-col justify-end px-4 pt-20 pb-7 sm:min-h-[19rem] sm:px-6 lg:min-h-[22rem]">
           <p className="text-sm font-semibold tracking-wide text-[#f4c9b4] uppercase">

@@ -21,7 +21,7 @@ export const lessonPhotos: Record<LessonId, Photo> = {
   read: {
     src: cloudOverSpires,
     alt: "A tall, layered lenticular cloud hangs over rounded sandstone domes and thin rock spires.",
-    focus: "center 78%",
+    focus: "center 72%",
   },
   needles: {
     src: arch,

@@ -270,7 +270,7 @@ export default function SlopeLesson({
                       ? "correct"
                       : "incorrect"
                 }
-                title={answeredCorrectly ? "Good read" : "Look again"}
+                title={answeredCorrectly ? "Correct" : "Look again"}
               >
                 {answeredCorrectly ? (
                   <>

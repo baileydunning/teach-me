@@ -386,7 +386,7 @@ export default function LandformLesson({
                     )}
                     {isCorrect && allSolved && (
                       <p className="font-semibold">
-                        That&apos;s all three. You can read real terrain.
+                        That&apos;s all three places.
                       </p>
                     )}
                   </>

@@ -19,7 +19,7 @@ export const lessons: LessonMeta[] = [
     shortTitle: "Read",
     objective: "How contour lines show elevation and steepness",
     story:
-      "You unfold the map on the kitchen table. It is covered in thin brown lines. Before they can help you choose a route, you need to know what a single line means.",
+      "Before you can choose a route, you need to read the map. Every brown line on it marks one elevation, and together they draw the shape of the land.",
   },
   {
     id: "needles",
@@ -28,7 +28,7 @@ export const lessons: LessonMeta[] = [
     shortTitle: "Explore",
     objective: "Spotting canyons, high points and flats on a real map",
     story:
-      "Now the lines make sense on paper. Time to find the places other hikers keep mentioning, Chesler Park, Elephant Hill and Elephant Canyon, and see what the ground is really like there.",
+      "Next, find Chesler Park, Elephant Hill and Elephant Canyon on the real map, and read what the ground is like at each one before you walk it.",
   },
   {
     id: "route",
@@ -37,7 +37,7 @@ export const lessons: LessonMeta[] = [
     shortTitle: "Route",
     objective: "Linking real trails and reading their climbs",
     story:
-      "You know the landmarks. Now trace your trip with your finger: pick a trailhead, then choose your trails one junction at a time until you are back at the car.",
+      "Now build your route from real trails. Start at a trailhead and add trails one junction at a time until you are back at a trailhead.",
   },
   {
     id: "campsite",
@@ -46,7 +46,7 @@ export const lessons: LessonMeta[] = [
     shortTitle: "Camp",
     objective: "Choosing a designated site and splitting your days",
     story:
-      "Your route is drawn. Somewhere along it you will stop for the night, at one of the park's designated backcountry sites. Where you stop decides how long each day is.",
+      "Overnight trips in the Needles use designated sites, like the five in Chesler Park. The site you pick sets how far you walk each day.",
   },
   {
     id: "desert",
@@ -55,7 +55,7 @@ export const lessons: LessonMeta[] = [
     shortTitle: "Water",
     objective: "Planning water and what it weighs",
     story:
-      "One last thing before you pack. Out there you cannot count on finding water, so everything you drink, you carry from the trailhead.",
+      "Water sources here are unreliable, so you carry it all from the trailhead. Every liter adds about 2.2 lb to your pack.",
   },
 ];
 

@@ -62,16 +62,14 @@ export default function Welcome({ headingRef, onStart }: Props) {
       <main className="mx-auto grid w-full max-w-6xl flex-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <p className="max-w-prose text-lg leading-relaxed">
-            You are planning your first overnight backpacking trip in the
-            Needles District of Canyonlands National Park. You have a
-            topographic map and a few weekends of daydreaming. What you do not
-            have yet is a route.
+            You are planning an overnight backpacking trip in the Needles
+            District of Canyonlands National Park. You have a topographic map,
+            but no route yet.
           </p>
           <p className="mt-4 max-w-prose text-lg leading-relaxed">
-            Before you head into the desert, you will learn to read the land
-            from the map, trace a route on real trails, pick a campsite and plan
-            your water. Every choice you make goes into your own trip plan at
-            the end.
+            In five lessons you will learn to read the map, build a route on
+            real trails, choose a campsite and plan your water. Your choices are
+            combined into a trip plan at the end.
           </p>
           <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-base text-ink-soft">
             <li>About 10 minutes</li>

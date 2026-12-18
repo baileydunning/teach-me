@@ -1,0 +1,255 @@
+"use client";
+
+import MilesScale from "../map/MilesScale";
+
+import "leaflet/dist/leaflet.css";
+import L from "leaflet";
+import { useMemo } from "react";
+import {
+  CircleMarker,
+  MapContainer,
+  Marker,
+  Polyline,
+  TileLayer,
+  Tooltip,
+} from "react-leaflet";
+import { bounds, network } from "@/content/network";
+import { segmentById, type Route } from "@/lib/routes";
+import RouteMapFallback from "./RouteMapFallback";
+import { useTileSources } from "../map/tiles";
+import ContourOverlay from "../map/ContourOverlay";
+
+export type RouteMapProps = {
+  route: Route | null;
+  optionIds: string[];
+  /** A segment being previewed before it is added. */
+  previewId?: string | null;
+  campsites?: { id: string; name: string; lat: number; lon: number }[];
+  springs?: { id: string; name: string; lat: number; lon: number }[];
+  selectedCampsiteId?: string | null;
+  onSegment?: (id: string) => void;
+  onTrailhead?: (id: string) => void;
+  onCampsite?: (id: string) => void;
+  /** Called when the real topographic tiles start loading, so lessons can use them. */
+  onTilesLoaded?: () => void;
+};
+
+const COLORS = {
+  base: "#6b6f63",
+  option: "#a4482a",
+  route: "#22402f",
+  preview: "#c2410c",
+};
+
+function campIcon(name: string, selected: boolean) {
+  return L.divIcon({
+    className: "",
+    html: `<span class="site-pin" style="width:auto;min-width:34px;height:26px;padding:0 6px;border-radius:4px;font-size:12px" data-selected="${selected}">${name}</span>`,
+    iconSize: [40, 26],
+    iconAnchor: [20, 13],
+  });
+}
+
+export default function RouteMap(props: RouteMapProps) {
+  const {
+    route,
+    optionIds,
+    previewId,
+    campsites = [],
+    springs = [],
+    selectedCampsiteId,
+    onSegment,
+    onTrailhead,
+    onCampsite,
+    onTilesLoaded,
+  } = props;
+  const tiles = useTileSources();
+  const coarsePointer = useMemo(
+    () => window.matchMedia("(pointer: coarse)").matches,
+    [],
+  );
+
+  if (tiles.failed) return <RouteMapFallback {...props} />;
+
+  const routeIds = new Set(route?.steps.map((s) => s.segmentId) ?? []);
+  const [[s, w], [n, e]] = bounds(network.segments);
+  const fit = L.latLngBounds([s, w], [n, e]).pad(0.08);
+
+  return (
+    <div className="relative">
+      <MapContainer
+        bounds={fit}
+        maxBounds={fit.pad(0.3)}
+        maxBoundsViscosity={1}
+        minZoom={12}
+        maxZoom={17}
+        scrollWheelZoom={false}
+        dragging={!coarsePointer}
+        className="aspect-[4/5] w-full rounded-sm border border-line sm:aspect-[4/3]"
+        aria-label="Topographic map of the curated Needles trail network. Use the lists beside the map to build your route."
+      >
+        <TileLayer
+          key={tiles.source.id}
+          url={tiles.source.url}
+          subdomains={tiles.source.subdomains ?? []}
+          maxNativeZoom={tiles.source.maxNativeZoom}
+          maxZoom={17}
+          attribution={tiles.source.attribution}
+          eventHandlers={{
+            tileload: () => {
+              tiles.handlers.tileload();
+              onTilesLoaded?.();
+            },
+            tileerror: tiles.handlers.tileerror,
+          }}
+        />
+        <MilesScale />
+        <ContourOverlay />
+        {network.segments.map((seg) => {
+          const inRoute = routeIds.has(seg.id);
+          const isOption = optionIds.includes(seg.id);
+          const isPreview = seg.id === previewId;
+          return (
+            <Polyline
+              key={`${seg.id}-${inRoute}-${isOption}-${isPreview}`}
+              positions={seg.geometry}
+              pathOptions={{
+                color: isPreview
+                  ? COLORS.preview
+                  : inRoute
+                    ? COLORS.route
+                    : isOption
+                      ? COLORS.option
+                      : COLORS.base,
+                weight: isPreview ? 8 : inRoute ? 6 : isOption ? 5 : 3,
+                opacity: inRoute || isOption || isPreview ? 0.95 : 0.55,
+                dashArray:
+                  isOption && !inRoute && !isPreview ? "8 6" : undefined,
+              }}
+              eventHandlers={
+                isOption && onSegment
+                  ? { click: () => onSegment(seg.id) }
+                  : undefined
+              }
+            >
+              <Tooltip sticky>{seg.name}</Tooltip>
+            </Polyline>
+          );
+        })}
+        {network.nodes.map((node) => {
+          const isStart = route?.start === node.id;
+          const pickable = !route && node.kind === "trailhead" && onTrailhead;
+          return (
+            <CircleMarker
+              key={`${node.id}-${isStart}-${!!pickable}`}
+              center={[node.lat, node.lon]}
+              radius={node.kind === "trailhead" ? 8 : 4}
+              pathOptions={{
+                color: "#22402f",
+                weight: 2,
+                fillColor:
+                  node.kind === "trailhead"
+                    ? isStart
+                      ? "#a4482a"
+                      : "#f4eee2"
+                    : "#22402f",
+                fillOpacity: 1,
+              }}
+              eventHandlers={
+                pickable ? { click: () => onTrailhead!(node.id) } : undefined
+              }
+            >
+              <Tooltip>{node.name}</Tooltip>
+            </CircleMarker>
+          );
+        })}
+        {springs.map((sp) => (
+          <CircleMarker
+            key={sp.id}
+            center={[sp.lat, sp.lon]}
+            radius={7}
+            pathOptions={{
+              color: "#ffffff",
+              weight: 2,
+              fillColor: "#3b7bbf",
+              fillOpacity: 1,
+            }}
+          >
+            <Tooltip permanent direction="right">
+              {sp.name}
+            </Tooltip>
+          </CircleMarker>
+        ))}
+        {campsites.map((c) => (
+          <Marker
+            key={`${c.id}-${c.id === selectedCampsiteId}`}
+            position={[c.lat, c.lon]}
+            icon={campIcon(c.name, c.id === selectedCampsiteId)}
+            title={`Campsite ${c.name}`}
+            eventHandlers={
+              onCampsite ? { click: () => onCampsite(c.id) } : undefined
+            }
+          />
+        ))}
+      </MapContainer>
+      {tiles.loading && (
+        <p className="pointer-events-none absolute inset-x-0 top-3 z-[500] mx-auto w-fit rounded-sm bg-paper/90 px-3 py-1 text-sm">
+          Loading map tiles…
+        </p>
+      )}
+      <Legend />
+    </div>
+  );
+}
+
+export function Legend() {
+  return (
+    <ul
+      className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft"
+      aria-label="Map legend"
+    >
+      <li className="flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="inline-block h-1.5 w-6 rounded bg-forest"
+        />{" "}
+        Your route
+      </li>
+      <li className="flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="inline-block w-6 border-t-4 border-dashed border-rock"
+        />{" "}
+        Trails you can take next
+      </li>
+      <li className="flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="inline-block h-1 w-6 rounded bg-[#6b6f63]/60"
+        />{" "}
+        Other trails
+      </li>
+      <li className="flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="inline-block size-3 rounded-full border-2 border-forest bg-paper"
+        />{" "}
+        Trailhead
+      </li>
+      <li className="flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="inline-block size-3 rounded-full bg-[#3b7bbf]"
+        />{" "}
+        Spring
+      </li>
+    </ul>
+  );
+}
+
+/** Used by the fallback to resolve a route's segment geometry. */
+export function routeGeometry(route: Route | null) {
+  return (
+    route?.steps.map((s) => segmentById(network, s.segmentId).geometry) ?? []
+  );
+}

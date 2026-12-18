@@ -15,7 +15,8 @@
   --color-line: #cfc4ae;
 
   --font-serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
-  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans:
+    "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 html {
@@ -89,6 +90,17 @@ input[type="range"].topo-range::-moz-range-thumb {
   font: 700 15px/1 var(--font-sans);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
 }
+.camp-pin {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--color-paper);
+  border: 1.5px solid var(--color-forest);
+  color: var(--color-forest);
+  font: 700 10px/1 var(--font-sans);
+}
 .site-pin[data-selected="true"] {
   background: var(--color-rock);
   border-color: var(--color-paper);
@@ -139,4 +151,48 @@ input[type="range"].topo-range::-moz-range-thumb {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Printed-map style scale bar for the Leaflet maps. */
+.mi-scale {
+  box-sizing: content-box;
+  margin: 0 0 8px 10px !important;
+  padding: 5px 14px 3px 8px;
+  background: rgb(255 255 255 / 0.85);
+  border-radius: 3px;
+  color: #1f2a24;
+  font: 500 11px/1 var(--font-sans);
+}
+.mi-scale-bar {
+  display: flex;
+  height: 7px;
+  border: 1px solid #1f2a24;
+}
+.mi-scale-bar span {
+  flex: 1;
+  background: #fff;
+}
+.mi-scale-bar span:nth-child(odd) {
+  background: #1f2a24;
+}
+.mi-scale-labels {
+  position: relative;
+  height: 14px;
+  margin-top: 3px;
+}
+.mi-scale-labels span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.mi-scale-labels span:nth-child(1) {
+  left: 0;
+}
+.mi-scale-labels span:nth-child(2) {
+  left: 50%;
+}
+.mi-scale-labels span:nth-child(3) {
+  left: 100%;
+  transform: translateX(-0.4em);
 }

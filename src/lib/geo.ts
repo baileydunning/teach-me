@@ -93,5 +93,6 @@ export function formatHours(h: number): string {
   const whole = Math.floor(h);
   const minutes = Math.round((h - whole) * 60);
   if (minutes === 60) return `${whole + 1} hr`;
+  if (whole === 0) return `${minutes} min`;
   return minutes ? `${whole} hr ${minutes} min` : `${whole} hr`;
 }

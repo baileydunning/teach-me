@@ -1,18 +1,24 @@
 "use client";
 
+import MilesScale from "./MilesScale";
+
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useMemo } from "react";
 import {
   Circle,
+  CircleMarker,
   MapContainer,
   Marker,
-  ScaleControl,
+  Polyline,
   TileLayer,
+  Tooltip,
 } from "react-leaflet";
 import { needlesView, type NeedlesSite } from "@/content/needles";
 import MapFallback from "./MapFallback";
 import { useTileSources } from "./tiles";
+import ContourOverlay from "./ContourOverlay";
+import { network, springs, trailheads } from "@/content/network";
 
 type Props = {
   sites: NeedlesSite[];
@@ -55,8 +61,7 @@ export default function TopoMap({ sites, selectedId, onSelect }: Props) {
   return (
     <div className="relative">
       <MapContainer
-        center={[needlesView.center.lat, needlesView.center.lng]}
-        zoom={needlesView.zoom}
+        bounds={L.latLngBounds(sites.map((s) => [s.lat, s.lng])).pad(0.25)}
         minZoom={12}
         maxZoom={17}
         maxBounds={bounds.pad(0.15)}
@@ -75,12 +80,66 @@ export default function TopoMap({ sites, selectedId, onSelect }: Props) {
           attribution={tiles.source.attribution}
           eventHandlers={tiles.handlers}
         />
-        <ScaleControl
-          position="bottomleft"
-          imperial
-          metric={false}
-          maxWidth={160}
-        />
+        <MilesScale />
+        <ContourOverlay />
+        {/* Trails, trailheads, campsites and a spring, for context around the three places. */}
+        {network.segments.map((seg) => (
+          <Polyline
+            key={seg.id}
+            positions={seg.geometry}
+            interactive={false}
+            pathOptions={{
+              color: "#22402f",
+              weight: 2.5,
+              opacity: 0.7,
+              dashArray: "6 5",
+            }}
+          />
+        ))}
+        {trailheads.map((th) => (
+          <CircleMarker
+            key={th.id}
+            center={[th.lat, th.lon]}
+            radius={7}
+            pathOptions={{
+              color: "#22402f",
+              weight: 2.5,
+              fillColor: "#f4eee2",
+              fillOpacity: 1,
+            }}
+          >
+            <Tooltip>{th.name}</Tooltip>
+          </CircleMarker>
+        ))}
+        {network.campsites.map((c) => (
+          <Marker
+            key={c.id}
+            position={[c.lat, c.lon]}
+            interactive={false}
+            keyboard={false}
+            icon={L.divIcon({
+              className: "",
+              html: `<span class="camp-pin">${c.name}</span>`,
+              iconSize: [34, 18],
+              iconAnchor: [17, 9],
+            })}
+          />
+        ))}
+        {springs.map((sp) => (
+          <CircleMarker
+            key={sp.id}
+            center={[sp.lat, sp.lon]}
+            radius={6}
+            pathOptions={{
+              color: "#ffffff",
+              weight: 2,
+              fillColor: "#3b7bbf",
+              fillOpacity: 1,
+            }}
+          >
+            <Tooltip>{sp.name}</Tooltip>
+          </CircleMarker>
+        ))}
         {selected && (
           <Circle
             center={[selected.lat, selected.lng]}

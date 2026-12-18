@@ -52,17 +52,17 @@ const items: KeyItem[] = [
       "An intermittent stream or wash. It carries water only some of the time, and is usually dry in the Needles.",
   },
   {
-    name: "Blue solid line",
+    name: "Trail",
     symbol: (
       <path
         d="M4 26c14-4 22-18 36-14s24 8 36 2"
         fill="none"
-        stroke={blue}
-        strokeWidth={2.4}
+        stroke="var(--color-forest)"
+        strokeWidth={2.5}
+        strokeDasharray="6 5"
       />
     ),
-    meaning:
-      "A stream or river that usually flows, like the Colorado River at the edge of the Needles.",
+    meaning: "In this guide: a hiking trail from the curated Needles network.",
   },
   {
     name: "Spring",
@@ -88,7 +88,7 @@ const items: KeyItem[] = [
       </>
     ),
     meaning:
-      "Named in blue. Springs on maps can dry up, so a spring is never a promise of water.",
+      "Named in blue on the USGS map, and marked with a blue dot in this guide. Springs on maps can dry up, so a spring is never a promise of water.",
   },
   {
     name: "Shaded relief",
@@ -161,8 +161,8 @@ export default function MapKey() {
         Read the map key
       </h2>
       <p className="mt-2 max-w-prose leading-relaxed text-ink-soft">
-        Real topographic maps add more than contours. Learn these symbols before
-        you open the real map of the Needles.
+        Real topographic maps add more than contours. Every symbol below appears
+        on the map of the Needles further down.
       </p>
       <dl className="mt-6 grid gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
         {items.map((item) => (

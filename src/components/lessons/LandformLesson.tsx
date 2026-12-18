@@ -25,7 +25,6 @@ import {
   Lead,
   TryThis,
 } from "../ui";
-import MapKey from "./MapKey";
 import DistanceLesson from "./DistanceLesson";
 
 // Leaflet touches `window`, so the map only ever renders in the browser.
@@ -282,8 +281,6 @@ export default function LandformLesson({
           </figure>
         </LessonLayout>
       </section>
-
-      <MapKey />
 
       <DistanceLesson answer={distanceAnswer} onAnswer={onDistanceAnswer} />
 

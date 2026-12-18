@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { COMPLETION_STEP, WELCOME_STEP, lessons } from "@/content/lessons";
+import type { Route } from "@/lib/routes";
+import { NPS_MIN_LITERS_PER_DAY } from "@/lib/water";
 import LessonShell from "./LessonShell";
 import Welcome from "./Welcome";
 import ContourLesson from "./lessons/ContourLesson";
@@ -11,7 +13,17 @@ import LandformLesson, {
   type FeatureId,
   type MapQuizState,
 } from "./lessons/LandformLesson";
+import RouteBuilderLesson from "./lessons/RouteBuilderLesson";
+import CampsiteLesson from "./lessons/CampsiteLesson";
+import WaterLesson, { type WaterSettings } from "./lessons/WaterLesson";
 import CountLinesLesson from "./lessons/CountLinesLesson";
+import type { WaterPlanChoice } from "./lessons/WaterSources";
+
+const initialWater: WaterSettings = {
+  nights: 1,
+  people: 1,
+  litersPerDay: NPS_MIN_LITERS_PER_DAY,
+};
 
 /** Shown for lessons whose code lands in a later commit. */
 function NotYetBuilt() {
@@ -38,6 +50,11 @@ export default function Tutorial() {
   const [feature, setFeature] = useState<FeatureId>("summit");
   const [mapQuiz, setMapQuiz] = useState<MapQuizState>(initialMapQuiz);
   const [distanceAnswer, setDistanceAnswer] = useState<number | null>(null);
+  // Lessons 3-5
+  const [route, setRoute] = useState<Route | null>(null);
+  const [campsiteId, setCampsiteId] = useState<string | null>(null);
+  const [water, setWater] = useState<WaterSettings>(initialWater);
+  const [waterPlan, setWaterPlan] = useState<WaterPlanChoice | null>(null);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
@@ -56,14 +73,23 @@ export default function Tutorial() {
   const goTo = (next: number) =>
     setStep(Math.max(WELCOME_STEP, Math.min(COMPLETION_STEP, next)));
 
+  // A changed route can leave the chosen campsite off the route, so clear it.
+  const changeRoute = (next: Route | null) => {
+    setRoute(next);
+    setCampsiteId(null);
+  };
+
   const restart = () => {
     setElevation(5120);
     setRun(600);
     setSlopeChoice(null);
     setCountAnswer(null);
     setDistanceAnswer(null);
+    setWaterPlan(null);
     setFeature("summit");
     setMapQuiz(initialMapQuiz);
+    changeRoute(null);
+    setWater(initialWater);
     goTo(WELCOME_STEP);
   };
 
@@ -135,9 +161,26 @@ export default function Tutorial() {
           onDistanceAnswer={setDistanceAnswer}
         />
       )}
-      {(lesson.id === "route" ||
-        lesson.id === "campsite" ||
-        lesson.id === "desert") && <NotYetBuilt />}
+      {lesson.id === "route" && (
+        <RouteBuilderLesson route={route} onRouteChange={changeRoute} />
+      )}
+      {lesson.id === "campsite" && (
+        <CampsiteLesson
+          route={route}
+          campsiteId={campsiteId}
+          onCampsiteChange={setCampsiteId}
+          onEditRoute={() => goTo(3)}
+        />
+      )}
+      {lesson.id === "desert" && (
+        <WaterLesson
+          settings={water}
+          onChange={setWater}
+          route={route}
+          planChoice={waterPlan}
+          onPlanChoice={setWaterPlan}
+        />
+      )}
     </LessonShell>
   );
 }

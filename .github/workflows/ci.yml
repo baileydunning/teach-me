@@ -1,0 +1,47 @@
+name: CI
+
+# Lint, test and build on every pull request. Pushes run the same checks
+# through deploy.yml before anything is deployed.
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          # package.json requires >=22.18 (the tests use Node's built-in TypeScript support).
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Trail data is up to date
+        # Rebuilds data/*.json from data/raw/ and fails if the committed files differ.
+        run: |
+          npm run data
+          git diff --exit-code -- data
+
+      - name: Build (includes the TypeScript type check)
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1

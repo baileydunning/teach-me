@@ -31,6 +31,21 @@ There are no environment variables and no backend. Fonts are bundled from npm, s
 
 **Network at runtime:** the real-map views load USGS Topo tiles and a USGS contour overlay from The National Map. OpenTopoMap is a backup tile source. If neither can load, the app switches to a local fallback (lettered markers in Lesson 2, the real trail lines without contours in Lessons 3 to 5), and every exercise still works. Trail, elevation, campsite, spring and river data are bundled; nothing else is fetched at runtime.
 
+## CI and deployment
+
+Two GitHub Actions workflows live in `.github/workflows/`:
+
+- **`ci.yml`** runs on pull requests and on pushes to branches other than `main`: `npm ci`, lint, the unit tests, a check that `data/*.json` matches what `npm run data` builds from `data/raw/`, and `next build` (which includes the TypeScript type check).
+- **`deploy.yml`** runs on pushes to `main` (or by hand from the Actions tab). It runs the same checks, builds a static export and publishes it to GitHub Pages at `https://baileydunning.github.io/teach-me/`.
+
+The app has no server code, so it exports to plain files. The static build is switched on by environment variables in the workflow (`STATIC_EXPORT=true`, plus the Pages base path from `actions/configure-pages`), so local `npm run build && npm start` is unchanged. To try the export locally:
+
+```bash
+STATIC_EXPORT=true PAGES_BASE_PATH=/teach-me npm run build   # writes out/
+```
+
+To turn on Pages: in the repository's Settings > Pages, set Source to **GitHub Actions**. A GitHub Pages site is public, even when the repository is private (where Pages needs a paid plan).
+
 ## Learning experience
 
 The tutorial has five lessons followed by a trip plan. It moves from simplified, fictional terrain to real geography, and each lesson uses what the earlier ones taught.

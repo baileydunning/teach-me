@@ -60,12 +60,14 @@ Designed with WCAG 2.2 AA in mind:
 npm run lint
 npm test
 npm run build
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm run test:e2e
 ​```
 
 - 28 unit tests covering domain logic.
-- 11 Playwright tests covering the tutorial, keyboard navigation, accessibility, and responsive layouts.
+- 11 Playwright tests covering the tutorial, keyboard navigation, accessibility, and responsive layouts, run in Chromium, Firefox, and WebKit (the engines behind Chromebooks, Windows, and iPads).
+- Map tiles are blocked in every test, so they run on the local fallback maps, the same as on a school network that filters outside map servers.
+- 3 tests approximate a low-end school Chromebook: a 1366×768 screen, a 4x slower CPU, and a slow connection.
 - CI validates code quality, geographic data, tests, and the production build.
 
 ## Tradeoffs and limitations
@@ -73,10 +75,11 @@ npm run test:e2e
 - **SVG over 3D:** Lightweight visualizations focused on learning.
 - **Static data over a backend:** Simple, reliable deployment.
 - **External map tiles:** Real geographic context with local fallbacks.
+- **Lifted state over context and reducers:** All tutorial state lives in one `Tutorial` component and is passed to lessons as props. This is easy to follow at this size, but it means a lot of props and a restart function that resets each value by hand. With more time, I would move to `useReducer` with a context provider: one state object, actions that hold rules like "a new route clears the campsite," and a `useTutorial()` hook in place of props.
+- **In-memory progress:** Nothing to version or migrate, but a refresh starts the tutorial over. With state in one reducer object, saving progress would take a single effect that writes it to `localStorage`.
+- **Settings in localStorage:** Display settings and units persist between visits through a small store read with `useSyncExternalStore`, and still apply for the visit if storage is blocked.
 
-Geographic estimates are approximate. This is an educational exercise, not a substitute for backcountry navigation or trip planning.
-
-With more time, I would prioritize learner usability studies, screen reader testing, and broader browser coverage.
+With more time, I would prioritize learner usability studies and screen reader testing with real assistive technology users.
 
 ## Data sources
 
@@ -91,4 +94,4 @@ With more time, I would prioritize learner usability studies, screen reader test
 - **Testing:** Node.js test runner, Playwright, axe-core, ESLint.
 - **AI assistance:** Claude for implementation, debugging, testing, and documentation. I directed the instructional design, user experience, and technical decisions.
 
-**Time spent:** Approximately 4 hours.
+**Time spent:** Approximately 4-5 hours.

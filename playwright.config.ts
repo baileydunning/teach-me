@@ -23,7 +23,27 @@ export default defineConfig({
       ? { executablePath: process.env.PW_CHROMIUM_PATH }
       : undefined,
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    // The browser engines on school machines: Chromebooks and Windows (Chromium),
+    // iPads and Macs (WebKit), plus Firefox.
+    ...(["Desktop Chrome", "Desktop Firefox", "Desktop Safari"] as const).map(
+      (device) => ({
+        name: devices[device].defaultBrowserType,
+        use: { ...devices[device] },
+        testIgnore: /low-end\.spec\.ts/,
+      }),
+    ),
+    // A slow school Chromebook: the most common Chromebook screen size, with the
+    // CPU and network throttled inside the test (Chromium only, through CDP).
+    {
+      name: "low-end-chromebook",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1366, height: 768 },
+      },
+      testMatch: /low-end\.spec\.ts/,
+    },
+  ],
   webServer: {
     // CI builds in an earlier step; locally, build first so tests see current code.
     command: process.env.CI

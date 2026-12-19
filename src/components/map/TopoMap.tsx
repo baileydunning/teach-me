@@ -84,7 +84,7 @@ export default function TopoMap({ sites, selectedId, onSelect }: Props) {
         />
         <MilesScale />
         <ContourOverlay />
-        {/* Trails, trailheads, campsites and a spring, for context around the four places. */}
+        {/* Trails, trailheads and springs, for context around the four places. Campsites are left off so they don't cover the markers. */}
         {network.rivers.map((r) => (
           <Polyline
             key={r.name + r.geometry[0].join()}
@@ -136,20 +136,6 @@ export default function TopoMap({ sites, selectedId, onSelect }: Props) {
           >
             <Tooltip>{th.name}</Tooltip>
           </CircleMarker>
-        ))}
-        {network.campsites.map((c) => (
-          <Marker
-            key={c.id}
-            position={[c.lat, c.lon]}
-            interactive={false}
-            keyboard={false}
-            icon={L.divIcon({
-              className: "",
-              html: `<span class="camp-pin">${c.name}</span>`,
-              iconSize: [34, 18],
-              iconAnchor: [17, 9],
-            })}
-          />
         ))}
         {springs.map((sp) => (
           <CircleMarker

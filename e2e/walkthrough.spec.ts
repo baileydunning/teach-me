@@ -80,3 +80,36 @@ test("a route only offers connected trails, and undo and start over work", async
     page.getByRole("button", { name: "Elephant Hill Trailhead" }),
   ).toBeVisible();
 });
+
+test("links back to earlier lessons go to the right lesson", async ({
+  page,
+  pageErrors,
+}) => {
+  void pageErrors;
+  await start(page);
+  // Skip ahead to the campsite lesson without a route.
+  await page
+    .getByRole("button", { name: /lesson 5, Find your campsite/ })
+    .click();
+  await page
+    .getByRole("button", { name: "Back to building your route" })
+    .click();
+  await expect(heading(page)).toHaveText("Build your route");
+
+  // From the trip plan, with no route yet.
+  await page
+    .getByRole("button", { name: /lesson 5, Find your campsite/ })
+    .click();
+  await next(page);
+  await page.getByRole("button", { name: "Build one in Lesson 4" }).click();
+  await expect(heading(page)).toHaveText("Build your route");
+
+  // With a complete route but no campsite.
+  await buildTrip(page);
+  await page
+    .getByRole("button", { name: /lesson 5, Find your campsite/ })
+    .click();
+  await next(page);
+  await page.getByRole("button", { name: "Pick one in Lesson 5" }).click();
+  await expect(heading(page)).toHaveText("Find your campsite");
+});

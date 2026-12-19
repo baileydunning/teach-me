@@ -156,8 +156,8 @@ Designed with WCAG 2.2 AA in mind:
 ## Testing
 
 - **Unit tests** (`npm test`, 28 tests): route graph connectivity, segment reversal, loops, contour tracing, estimate choices and unit formatting.
-- **End-to-end tests** (`npm run test:e2e`, 10 Playwright tests in `e2e/`), run against the production build with map tiles blocked, so they exercise the local map fallbacks and never depend on external services:
-  - **Walkthrough:** welcome screen through every lesson, an out-and-back trip into Chesler Park, a campsite and the trip plan, plus connected-trail options, undo and start over.
+- **End-to-end tests** (`npm run test:e2e`, 11 Playwright tests in `e2e/`), run against the production build with map tiles blocked, so they exercise the local map fallbacks and never depend on external services:
+  - **Walkthrough:** welcome screen through every lesson, an out-and-back trip into Chesler Park, a campsite and the trip plan, plus connected-trail options, undo, start over, and links back to earlier lessons.
   - **Keyboard:** every lesson finished with Tab and Enter alone, focus on each new heading, and the settings dialog opened, used and closed from the keyboard.
   - **Accessibility:** no axe-core violations (WCAG 2.2 A and AA, plus best practices) on any screen in light, dark, high contrast, and dark with high contrast.
   - **Layout and settings:** no sideways scrolling at 390px, metric units update the trip numbers, and settings survive a reload.
@@ -191,4 +191,4 @@ With more time, I would conduct learner usability studies, test with screen read
 - **Deployment:** GitHub Actions, GitHub Pages
 - **AI assistance:** Claude for implementation, debugging, testing, and documentation. I directed the instructional design, user experience, and technical decisions.
 
-**Time spent:** Approximately 5 hours.
+**Time spent:** Approximately 4 hours.

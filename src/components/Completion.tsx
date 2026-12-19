@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { RefObject } from "react";
-import { lessons } from "@/content/lessons";
+import { lessons, stepOf } from "@/content/lessons";
 import { network } from "@/content/network";
 import { lessonPhotos } from "@/content/photos";
 import { formatHours, planningHours } from "@/lib/geo";
@@ -188,10 +188,10 @@ export default function Completion({
               You haven&apos;t finished a route yet.{" "}
               <button
                 type="button"
-                onClick={() => onRevisit(3)}
+                onClick={() => onRevisit(stepOf("route"))}
                 className="font-semibold text-forest underline underline-offset-4"
               >
-                Build one in Lesson 4
+                Build one in Lesson {stepOf("route")}
               </button>{" "}
               to complete your plan.
             </p>
@@ -201,10 +201,10 @@ export default function Completion({
               No campsite chosen yet.{" "}
               <button
                 type="button"
-                onClick={() => onRevisit(4)}
+                onClick={() => onRevisit(stepOf("campsite"))}
                 className="font-semibold text-forest underline underline-offset-4"
               >
-                Pick one in Lesson 5
+                Pick one in Lesson {stepOf("campsite")}
               </button>
               .
             </p>

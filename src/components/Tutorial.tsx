@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { COMPLETION_STEP, WELCOME_STEP, lessons } from "@/content/lessons";
+import {
+  COMPLETION_STEP,
+  WELCOME_STEP,
+  lessons,
+  stepOf,
+} from "@/content/lessons";
 import type { Route } from "@/lib/routes";
 import { NPS_MIN_LITERS_PER_DAY } from "@/lib/water";
 import LessonShell from "./LessonShell";
@@ -150,7 +155,7 @@ export default function Tutorial() {
           route={route}
           campsiteId={campsiteId}
           onCampsiteChange={setCampsiteId}
-          onEditRoute={() => goTo(3)}
+          onEditRoute={() => goTo(stepOf("route"))}
         />
       )}
       {lesson.id === "desert" && (

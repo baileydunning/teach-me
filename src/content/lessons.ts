@@ -62,3 +62,8 @@ export const lessons: LessonMeta[] = [
 /** Step 0 is the welcome screen, steps 1-5 are lessons, step 6 is the trip plan. */
 export const WELCOME_STEP = 0;
 export const COMPLETION_STEP = lessons.length + 1;
+
+/** The tutorial step number of a lesson (1-based), looked up by id so reordering lessons cannot break links. */
+export function stepOf(id: LessonId): number {
+  return lessons.findIndex((l) => l.id === id) + 1;
+}

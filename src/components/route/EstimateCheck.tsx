@@ -1,7 +1,14 @@
 "use client";
 
 import { useId, useState } from "react";
-import { FT_PER_M, M_PER_MILE } from "@/lib/geo";
+import {
+  distanceUnit,
+  elevationUnit,
+  toDistanceUnit,
+  toElevationUnit,
+  type Units,
+} from "@/lib/units";
+import { useSettings } from "../settings/settings";
 import {
   estimateChoices,
   roundedActual,
@@ -53,10 +60,14 @@ const fields: {
   },
 ];
 
-const format = (kind: EstimateKind, v: number) =>
+const format = (kind: EstimateKind, v: number, units: Units) =>
   kind === "distance"
-    ? `${v.toFixed(1)} mi`
-    : `${v.toLocaleString("en-US")} ft`;
+    ? `${v.toFixed(1)} ${distanceUnit(units)}`
+    : `${v.toLocaleString("en-US")} ${elevationUnit(units)}`;
+
+/** The USGS maps are labeled in feet, so metric hints also give the meter equivalent. */
+const withMeters = (text: string, units: Units) =>
+  units === "metric" ? text.replace(/40 ft/g, "40 ft (about 12 m)") : text;
 
 /** Pick the closest distance, climb and descent for a trail from the real map. */
 export default function EstimateCheck({
@@ -67,10 +78,11 @@ export default function EstimateCheck({
   onSkip,
 }: Props) {
   const id = useId();
+  const { units } = useSettings();
   const raw: Record<Field, number> = {
-    distance: lengthM / M_PER_MILE,
-    climb: gainM * FT_PER_M,
-    descent: lossM * FT_PER_M,
+    distance: toDistanceUnit(lengthM, units),
+    climb: toElevationUnit(gainM, units),
+    descent: toElevationUnit(lossM, units),
   };
   const [picks, setPicks] = useState<Partial<Record<Field, number>>>({});
   const [checked, setChecked] = useState(false);
@@ -91,7 +103,7 @@ export default function EstimateCheck({
             <fieldset key={f.key} aria-describedby={`${id}-${f.key}-hint`}>
               <legend className="font-semibold">{f.label}</legend>
               <p id={`${id}-${f.key}-hint`} className="text-sm text-ink-soft">
-                {f.hint}
+                {withMeters(f.hint, units)}
               </p>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {estimateChoices(raw[f.key], f.kind).map((v) => (
@@ -103,7 +115,7 @@ export default function EstimateCheck({
                     }}
                   >
                     <span className="w-full text-center">
-                      {format(f.kind, v)}
+                      {format(f.kind, v, units)}
                       {checked && v === right && (
                         <span className="sr-only"> (the real value)</span>
                       )}
@@ -118,14 +130,14 @@ export default function EstimateCheck({
                 >
                   {picks[f.key] === right ? (
                     <span className="font-semibold text-forest">
-                      Correct: {format(f.kind, right)}.
+                      Correct: {format(f.kind, right, units)}.
                     </span>
                   ) : (
                     <>
                       <span className="font-semibold text-rock">
-                        It is about {format(f.kind, right)}.
+                        It is about {format(f.kind, right, units)}.
                       </span>{" "}
-                      {tips[f.key]}
+                      {withMeters(tips[f.key], units)}
                     </>
                   )}
                 </p>

@@ -133,7 +133,7 @@ export default function RouteMapFallback({
                 textAnchor="end"
                 fontSize={12}
                 fontStyle="italic"
-                fill="#2f5f86"
+                fill="var(--color-water)"
               >
                 {sp.name}
               </text>

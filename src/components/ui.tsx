@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export function Brand({ inverted = false }: { inverted?: boolean }) {
-  const color = inverted ? "text-paper" : "text-forest";
+  const color = inverted ? "text-snow" : "text-forest";
   return (
     <span className="flex items-center gap-2.5">
       <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">

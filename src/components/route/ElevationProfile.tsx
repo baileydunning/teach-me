@@ -1,4 +1,7 @@
+"use client";
+
 import { FT_PER_M, M_PER_MILE } from "@/lib/geo";
+import { useSettings } from "../settings/settings";
 import type { ElevationSample } from "@/lib/routes";
 import { scaleLinear } from "@/lib/terrain";
 
@@ -21,11 +24,19 @@ export default function ElevationProfile({
   marker,
   summary,
 }: Props) {
+  const { units } = useSettings();
   if (profile.length < 2) return null;
+  const metric = units === "metric";
+  // Elevations in feet or meters, distances in miles or kilometers.
+  const elevPerM = metric ? 1 : FT_PER_M;
+  const distUnitM = metric ? 1000 : M_PER_MILE;
+  const elevRound = metric ? 50 : 100;
   const totalM = profile[profile.length - 1][0];
-  const elevFt = profile.map(([, e]) => e * FT_PER_M);
-  const lo = Math.floor((Math.min(...elevFt) - 40) / 100) * 100;
-  const hi = Math.ceil((Math.max(...elevFt) + 40) / 100) * 100;
+  const elevFt = profile.map(([, e]) => e * elevPerM);
+  const lo =
+    Math.floor((Math.min(...elevFt) - elevRound * 0.4) / elevRound) * elevRound;
+  const hi =
+    Math.ceil((Math.max(...elevFt) + elevRound * 0.4) / elevRound) * elevRound;
   const x = scaleLinear([0, totalM], [PAD.left, W - PAD.right]);
   const y = scaleLinear([lo, hi], [H - PAD.bottom, PAD.top]);
   const line = profile
@@ -36,13 +47,13 @@ export default function ElevationProfile({
     .join("");
   const area = `${line}L${x(totalM)} ${H - PAD.bottom}L${PAD.left} ${H - PAD.bottom}Z`;
 
-  const miles = totalM / M_PER_MILE;
-  const mileStep = miles > 8 ? 2 : miles > 3 ? 1 : 0.5;
+  const miles = totalM / distUnitM;
+  const mileStep = miles > 12 ? 4 : miles > 8 ? 2 : miles > 3 ? 1 : 0.5;
   const mileTicks = Array.from(
     { length: Math.floor(miles / mileStep) + 1 },
     (_, i) => i * mileStep,
   );
-  const ftStep = hi - lo > 800 ? 200 : 100;
+  const ftStep = hi - lo > 8 * elevRound ? 2 * elevRound : elevRound;
   const ftTicks = Array.from(
     { length: Math.floor((hi - lo) / ftStep) + 1 },
     (_, i) => lo + i * ftStep,
@@ -121,13 +132,13 @@ export default function ElevationProfile({
         {mileTicks.map((mi) => (
           <text
             key={mi}
-            x={x(mi * M_PER_MILE)}
+            x={x(mi * distUnitM)}
             y={H - 10}
             textAnchor="middle"
             fontSize={11}
             fill="var(--color-ink-soft)"
           >
-            {mi} mi
+            {mi} {metric ? "km" : "mi"}
           </text>
         ))}
         <text
@@ -138,7 +149,7 @@ export default function ElevationProfile({
           transform={`rotate(-90 8 ${PAD.top + 2})`}
           textAnchor="end"
         >
-          feet
+          {metric ? "meters" : "feet"}
         </text>
       </svg>
       <figcaption className="mt-1 text-xs text-ink-soft">

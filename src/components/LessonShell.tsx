@@ -3,6 +3,8 @@ import type { ReactNode, RefObject } from "react";
 import { lessons, type LessonMeta } from "@/content/lessons";
 import { lessonPhotos } from "@/content/photos";
 import { Brand } from "./ui";
+import SettingsButton from "./settings/SettingsButton";
+import ReadAloud from "./settings/ReadAloud";
 
 type Props = {
   lesson: LessonMeta;
@@ -25,7 +27,10 @@ export default function LessonShell({
 }: Props) {
   const photo = lessonPhotos[lesson.id];
   return (
-    <div className="flex min-h-screen flex-col">
+    <div id="lesson-screen" className="flex min-h-screen flex-col">
+      <a href="#main-content" className="skip-link">
+        Skip to lesson content
+      </a>
       <header className="border-b border-line/80 bg-paper/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
           <button
@@ -37,46 +42,53 @@ export default function LessonShell({
             <Brand />
           </button>
 
-          <nav aria-label="Lessons">
-            <ol className="flex items-center gap-1.5">
-              {lessons.map((l) => {
-                const current = l.id === lesson.id;
-                return (
-                  <li key={l.id}>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(l.number)}
-                      aria-current={current ? "step" : undefined}
-                      aria-label={`Lesson ${l.number}: ${l.title}`}
-                      className={`flex min-h-11 items-center gap-2 rounded-sm px-2 text-sm transition-colors ${
-                        current
-                          ? "text-forest"
-                          : "text-ink-soft hover:text-forest"
-                      }`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`grid size-7 place-items-center rounded-full border text-xs font-semibold ${
+          <div className="flex items-center gap-2">
+            <nav aria-label="Lessons">
+              <ol className="flex items-center gap-1.5">
+                {lessons.map((l) => {
+                  const current = l.id === lesson.id;
+                  return (
+                    <li key={l.id}>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(l.number)}
+                        aria-current={current ? "step" : undefined}
+                        className={`flex min-h-11 items-center gap-2 rounded-sm px-2 text-sm transition-colors ${
                           current
-                            ? "border-forest bg-forest text-paper"
-                            : l.number < lesson.number
-                              ? "border-forest-soft text-forest-soft"
-                              : "border-line text-ink-soft"
+                            ? "text-forest"
+                            : "text-ink-soft hover:text-forest"
                         }`}
                       >
-                        {l.number}
-                      </span>
-                      <span
-                        className={`hidden md:inline ${current ? "font-semibold" : ""}`}
-                      >
-                        {l.shortTitle}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </nav>
+                        {/* The accessible name is the visible number and short title, then the
+                            full title for screen readers (so it matches what is seen, WCAG 2.5.3). */}
+                        <span
+                          className={`grid size-7 place-items-center rounded-full border text-xs font-semibold ${
+                            current
+                              ? "border-forest bg-forest text-paper"
+                              : l.number < lesson.number
+                                ? "border-forest-soft text-forest-soft"
+                                : "border-line text-ink-soft"
+                          }`}
+                        >
+                          {l.number}
+                        </span>
+                        <span
+                          className={`hidden md:inline ${current ? "font-semibold" : ""}`}
+                        >
+                          {" "}
+                          {l.shortTitle}
+                        </span>
+                        <span className="sr-only">
+                          : lesson {l.number}, {l.title}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+            <SettingsButton />
+          </div>
         </div>
       </header>
 
@@ -111,18 +123,25 @@ export default function LessonShell({
             id="lesson-title"
             ref={headingRef}
             tabIndex={-1}
-            className="mt-1 font-serif text-4xl leading-tight font-semibold text-paper outline-none sm:text-5xl"
+            className="mt-1 font-serif text-4xl leading-tight font-semibold text-snow outline-none sm:text-5xl"
           >
             {lesson.title}
           </h1>
-          <p className="mt-3 max-w-2xl font-serif text-lg leading-relaxed text-paper/90 italic sm:text-xl">
+          <p className="mt-3 max-w-2xl font-serif text-lg leading-relaxed text-snow/90 italic sm:text-xl">
             <span className="sr-only">Your trip: </span>
             {lesson.story}
           </p>
+          <div className="mt-4">
+            <ReadAloud targetId="lesson-screen" inverted />
+          </div>
         </div>
       </section>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-10 sm:px-6 sm:pt-10">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-10 outline-none sm:px-6 sm:pt-10"
+      >
         <div>{children}</div>
       </main>
 

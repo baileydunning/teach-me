@@ -106,7 +106,7 @@ function StudyAnnotations({ id }: { id: FeatureId }) {
           strokeDasharray="7 5"
         />
         <path d="M144 196l6 12 6-12z" fill="#4a7fa8" />
-        <text x={158} y={200} fontSize={12} fontWeight={600} fill="#2f5f86">
+        <text x={158} y={200} fontSize={12} fontWeight={600} fill="var(--color-water)">
           water flows down
         </text>
         <text x={160} y={30} {...text}>

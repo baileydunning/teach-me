@@ -3,12 +3,7 @@ import type { RefObject } from "react";
 import { lessons } from "@/content/lessons";
 import { network } from "@/content/network";
 import { lessonPhotos } from "@/content/photos";
-import {
-  formatFeetFromM,
-  formatHours,
-  formatMiles,
-  planningHours,
-} from "@/lib/geo";
+import { formatHours, planningHours } from "@/lib/geo";
 import {
   campsitesAlongRoute,
   nodeById,
@@ -18,10 +13,18 @@ import {
   segmentById,
   type Route,
 } from "@/lib/routes";
-import { formatLiters, formatPounds, planWater } from "@/lib/water";
+import { formatLiters, planWater } from "@/lib/water";
 import { CAMPSITE_SEARCH_M, splitDays } from "./lessons/CampsiteLesson";
 import type { WaterSettings } from "./lessons/WaterLesson";
 import { Brand } from "./ui";
+import SettingsButton from "./settings/SettingsButton";
+import {
+  formatDistance,
+  formatElevation,
+  formatWeight,
+  paceLabel,
+} from "@/lib/units";
+import { useSettings } from "./settings/settings";
 
 type Props = {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -59,6 +62,7 @@ export default function Completion({
   onRevisit,
   onRestart,
 }: Props) {
+  const { units } = useSettings();
   const complete = route && routeShape(network, route) !== "partial";
   const stats = complete ? routeStats(network, route) : null;
   const site = complete
@@ -84,11 +88,11 @@ export default function Completion({
     rows.push(["Trails", itinerary(route).join(", then ")]);
     rows.push([
       "Distance",
-      `${formatMiles(stats.distanceM)}, about ${formatHours(planningHours(stats.distanceM))} of walking at 2 mph`,
+      `${formatDistance(stats.distanceM, units)}, about ${formatHours(planningHours(stats.distanceM))} of walking at ${paceLabel(units)}`,
     ]);
     rows.push([
       "Climb and descent",
-      `${formatFeetFromM(stats.gainM)} up, ${formatFeetFromM(stats.lossM)} down`,
+      `${formatElevation(stats.gainM, units)} up, ${formatElevation(stats.lossM, units)} down`,
     ]);
   }
   if (site && split) {
@@ -96,7 +100,7 @@ export default function Completion({
       "Campsite",
       `${site.campsite.name}, ${network.campsites.find((c) => c.id === site.campsite.id)?.area}`,
     ]);
-    rows.push(["Day 1", `${formatMiles(split.day1M)} to camp`]);
+    rows.push(["Day 1", `${formatDistance(split.day1M, units)} to camp`]);
     if (water.nights > 1)
       rows.push([
         "Layover",
@@ -104,7 +108,7 @@ export default function Completion({
       ]);
     rows.push([
       water.nights > 1 ? "Last day" : "Day 2",
-      `${formatMiles(split.day2M)} back out`,
+      `${formatDistance(split.day2M, units)} back out`,
     ]);
   }
   rows.push([
@@ -117,7 +121,7 @@ export default function Completion({
   ]);
   rows.push([
     "Water per person",
-    `${formatLiters(plan.litersPerPerson)}, about ${formatPounds(plan.poundsPerPerson)}`,
+    `${formatLiters(plan.litersPerPerson)}, about ${formatWeight(plan.poundsPerPerson, units)}`,
   ]);
   rows.push(["Water for the group", formatLiters(plan.litersForGroup)]);
 
@@ -142,7 +146,10 @@ export default function Completion({
           className="absolute inset-0 -z-10 bg-gradient-to-t from-[#132119]/95 via-[#132119]/50 to-[#132119]/15"
         />
         <div className="mx-auto flex min-h-[22rem] max-w-6xl flex-col px-4 py-5 sm:min-h-[26rem] sm:px-6">
-          <Brand inverted />
+          <div className="flex items-center justify-between gap-4">
+            <Brand inverted />
+            <SettingsButton inverted />
+          </div>
           <div className="mt-auto max-w-3xl pt-16 pb-4">
             <p className="text-sm font-semibold tracking-wide text-[#f4c9b4] uppercase">
               Your trip plan
@@ -151,11 +158,11 @@ export default function Completion({
               id="plan-title"
               ref={headingRef}
               tabIndex={-1}
-              className="mt-2 font-serif text-4xl leading-tight font-semibold text-paper outline-none sm:text-6xl"
+              className="mt-2 font-serif text-4xl leading-tight font-semibold text-snow outline-none sm:text-6xl"
             >
               Your Needles adventure
             </h1>
-            <p className="mt-3 max-w-2xl font-serif text-xl leading-relaxed text-paper/90 italic">
+            <p className="mt-3 max-w-2xl font-serif text-xl leading-relaxed text-snow/90 italic">
               The next time you look at a topographic map, you won&apos;t just
               see lines. You&apos;ll see the landscape.
             </p>

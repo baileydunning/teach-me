@@ -3,13 +3,7 @@
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { network, nodeNotes, springs, trailheads } from "@/content/network";
-import {
-  FT_PER_M,
-  formatFeetFromM,
-  formatHours,
-  formatMiles,
-  planningHours,
-} from "@/lib/geo";
+import { FT_PER_M, formatHours, planningHours } from "@/lib/geo";
 import {
   extendRoute,
   nodeById,
@@ -36,6 +30,13 @@ import {
 import { ChoiceButton, Feedback, LessonLayout, Lead, TryThis } from "../ui";
 import ElevationProfile from "../route/ElevationProfile";
 import EstimateCheck from "../route/EstimateCheck";
+import {
+  formatDistance,
+  formatElevation,
+  paceLabel,
+  type Units,
+} from "@/lib/units";
+import { useSettings } from "../settings/settings";
 
 const RouteMap = dynamic(() => import("../route/RouteMap"), {
   ssr: false,
@@ -63,11 +64,13 @@ function routeInsights(
   gainFtPerMile: number,
   grade: number,
   shape: RouteShape,
+  units: Units,
 ) {
+  const u = units === "metric" ? "meters" : "feet";
   const notes: string[] = [];
   if (grade >= 0.15)
     notes.push(
-      `The steepest stretch climbs or drops about ${Math.round(grade * 100)} feet for every 100 feet you walk. On the map, that's where the contour lines bunch together.`,
+      `The steepest stretch climbs or drops about ${Math.round(grade * 100)} ${u} for every 100 ${u} you walk. On the map, that's where the contour lines bunch together.`,
     );
   else
     notes.push(
@@ -75,7 +78,7 @@ function routeInsights(
     );
   if (gainFtPerMile > 250)
     notes.push(
-      "You climb a lot for the distance. Expect slower miles with a heavy pack.",
+      "You climb a lot for the distance. Expect slow going with a heavy pack.",
     );
   if (shape === "out-and-back")
     notes.push(
@@ -98,6 +101,7 @@ type Props = {
 };
 
 export default function RouteBuilderLesson({ route, onRouteChange }: Props) {
+  const { units } = useSettings();
   // Transient: which option is being previewed, and the learner's prediction for it.
   const [preview, setPreview] = useState<RouteOption | null>(null);
   const [prediction, setPrediction] = useState<
@@ -167,15 +171,18 @@ export default function RouteBuilderLesson({ route, onRouteChange }: Props) {
       below={
         stats ? (
           <div className="fade-in space-y-4" aria-live="polite">
-            <h3 className="font-serif text-xl font-semibold text-forest">
+            <h2 className="font-serif text-xl font-semibold text-forest">
               Your trip so far
-            </h3>
+            </h2>
             <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-4">
               {[
-                ["Distance", formatMiles(stats.distanceM)],
-                ["Total climb", formatFeetFromM(stats.gainM)],
-                ["Total descent", formatFeetFromM(stats.lossM)],
-                ["Time at 2 mph", formatHours(planningHours(stats.distanceM))],
+                ["Distance", formatDistance(stats.distanceM, units)],
+                ["Total climb", formatElevation(stats.gainM, units)],
+                ["Total descent", formatElevation(stats.lossM, units)],
+                [
+                  `Time at ${paceLabel(units)}`,
+                  formatHours(planningHours(stats.distanceM)),
+                ],
               ].map(([label, value]) => (
                 <div key={label} className="bg-paper p-3">
                   <dt className="text-sm text-ink-soft">{label}</dt>
@@ -188,15 +195,16 @@ export default function RouteBuilderLesson({ route, onRouteChange }: Props) {
             <ElevationProfile
               profile={profile}
               breaks={breaks}
-              summary={`Elevation profile of your ${formatMiles(stats.distanceM)} route, between ${formatFeetFromM(stats.minElevationM)} and ${formatFeetFromM(
+              summary={`Elevation profile of your ${formatDistance(stats.distanceM, units)} route, between ${formatElevation(stats.minElevationM, units)} and ${formatElevation(
                 stats.maxElevationM,
-              )}, climbing ${formatFeetFromM(stats.gainM)} in total.`}
+                units,
+              )}, climbing ${formatElevation(stats.gainM, units)} in total.`}
             />
             <p className="text-sm text-ink-soft">
               Time uses the NPS planning pace for Canyonlands backpackers: no
-              more than 2 miles per hour, before breaks. Basemap: USGS Topo.
-              Trail lines: OpenStreetMap. Elevations: USGS 3DEP. A planning
-              exercise for learning, not a verified route.
+              more than 2 miles (3.2 km) per hour, before breaks. Basemap: USGS
+              Topo. Trail lines: OpenStreetMap. Elevations: USGS 3DEP. A
+              planning exercise for learning, not a verified route.
             </p>
           </div>
         ) : undefined
@@ -258,7 +266,7 @@ export default function RouteBuilderLesson({ route, onRouteChange }: Props) {
                 </p>
               )}
 
-              <h3 className="mt-4 font-semibold">Where to next?</h3>
+              <h2 className="mt-4 font-semibold">Where to next?</h2>
               <p className="text-sm text-ink-soft">
                 Pick a trail to look at it closely before you take it.
               </p>
@@ -275,7 +283,9 @@ export default function RouteBuilderLesson({ route, onRouteChange }: Props) {
                       </span>
                       <span className="block text-sm text-ink-soft">
                         to {shortName(nodeById(network, o.toNode).name)}
-                        {!realMap && <> · {formatMiles(o.segment.lengthM)}</>}
+                        {!realMap && (
+                          <> · {formatDistance(o.segment.lengthM, units)}</>
+                        )}
                       </span>
                     </button>
                   </li>
@@ -308,17 +318,17 @@ export default function RouteBuilderLesson({ route, onRouteChange }: Props) {
               <p className="text-sm font-semibold tracking-wide text-[#c2410c] uppercase">
                 Read before you go
               </p>
-              <h3 className="mt-1 font-serif text-xl font-semibold text-forest">
+              <h2 className="mt-1 font-serif text-xl font-semibold text-forest">
                 {preview.segment.name}
-              </h3>
+              </h2>
               <p className="text-sm text-ink-soft">
                 to {shortName(nodeById(network, preview.toNode).name)}
                 {showNumbers && (
                   <>
                     {" "}
-                    · {formatMiles(preview.segment.lengthM)}, about{" "}
-                    {formatHours(planningHours(preview.segment.lengthM))} at 2
-                    mph
+                    · {formatDistance(preview.segment.lengthM, units)}, about{" "}
+                    {formatHours(planningHours(preview.segment.lengthM))} at{" "}
+                    {paceLabel(units)}
                   </>
                 )}
               </p>
@@ -390,9 +400,13 @@ export default function RouteBuilderLesson({ route, onRouteChange }: Props) {
                       {prediction !== "estimated" && (
                         <>
                           <dt className="font-semibold">Climb</dt>
-                          <dd>{formatFeetFromM(previewInfo.change.gainM)}</dd>
+                          <dd>
+                            {formatElevation(previewInfo.change.gainM, units)}
+                          </dd>
                           <dt className="font-semibold">Descent</dt>
-                          <dd>{formatFeetFromM(previewInfo.change.lossM)}</dd>
+                          <dd>
+                            {formatElevation(previewInfo.change.lossM, units)}
+                          </dd>
                         </>
                       )}
                       <dt className="font-semibold">Steepest stretch</dt>
@@ -416,8 +430,9 @@ export default function RouteBuilderLesson({ route, onRouteChange }: Props) {
                     </dl>
                     <ElevationProfile
                       profile={previewInfo.samples}
-                      summary={`Elevation profile of ${preview.segment.name} in this direction: up ${formatFeetFromM(previewInfo.change.gainM)}, down ${formatFeetFromM(
+                      summary={`Elevation profile of ${preview.segment.name} in this direction: up ${formatElevation(previewInfo.change.gainM, units)}, down ${formatElevation(
                         previewInfo.change.lossM,
+                        units,
                       )}.`}
                     />
                   </div>
@@ -475,6 +490,7 @@ export default function RouteBuilderLesson({ route, onRouteChange }: Props) {
                   (stats.gainM * FT_PER_M) / Math.max(miles, 0.1),
                   stats.steepestGrade,
                   shape,
+                  units,
                 ).map((n) => <p key={n}>{n}</p>)}
             </Feedback>
           )}

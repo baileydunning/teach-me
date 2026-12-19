@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
 import { network } from "@/content/network";
-import { formatFeetFromM, formatMiles } from "@/lib/geo";
 import {
   campsitesAlongRoute,
   climbAndDescent,
@@ -14,6 +13,8 @@ import {
 } from "@/lib/routes";
 import { ChoiceButton, Feedback, LessonLayout, Lead, TryThis } from "../ui";
 import ElevationProfile from "../route/ElevationProfile";
+import { formatDistance, formatElevation } from "@/lib/units";
+import { useSettings } from "../settings/settings";
 
 const RouteMap = dynamic(() => import("../route/RouteMap"), {
   ssr: false,
@@ -56,6 +57,7 @@ export default function CampsiteLesson({
   onCampsiteChange,
   onEditRoute,
 }: Props) {
+  const { units } = useSettings();
   const shape = route ? routeShape(network, route) : "partial";
   const sites = useMemo(
     () => (route ? campsitesAlongRoute(network, route, CAMPSITE_SEARCH_M) : []),
@@ -141,7 +143,7 @@ export default function CampsiteLesson({
                         network.campsites.find((c) => c.id === s.campsite.id)
                           ?.area
                       }{" "}
-                      · {formatMiles(s.alongRouteM)} in
+                      · {formatDistance(s.alongRouteM, units)} in
                     </span>
                   </ChoiceButton>
                 ))}
@@ -158,18 +160,18 @@ export default function CampsiteLesson({
                 <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
                   <dt className="font-semibold">Day 1</dt>
                   <dd>
-                    {formatMiles(split.day1M)}, climbing{" "}
-                    {formatFeetFromM(split.day1GainM)}
+                    {formatDistance(split.day1M, units)}, climbing{" "}
+                    {formatElevation(split.day1GainM, units)}
                   </dd>
                   <dt className="font-semibold">Day 2</dt>
                   <dd>
-                    {formatMiles(split.day2M)}, climbing{" "}
-                    {formatFeetFromM(split.day2GainM)}
+                    {formatDistance(split.day2M, units)}, climbing{" "}
+                    {formatElevation(split.day2GainM, units)}
                   </dd>
                 </dl>
                 {share > 0.65 && (
                   <p>
-                    Most of your miles fall on day one, when your pack is
+                    Most of your distance falls on day one, when your pack is
                     heaviest with water. A site further along evens that out.
                   </p>
                 )}
@@ -212,7 +214,7 @@ export default function CampsiteLesson({
                 ? { distanceM: chosen.alongRouteM, label: chosen.campsite.name }
                 : undefined
             }
-            summary={`Elevation profile of your route${chosen ? ` with campsite ${chosen.campsite.name} marked ${formatMiles(chosen.alongRouteM)} in` : ""}.`}
+            summary={`Elevation profile of your route${chosen ? ` with campsite ${chosen.campsite.name} marked ${formatDistance(chosen.alongRouteM, units)} in` : ""}.`}
           />
         </div>
       )}

@@ -20,6 +20,7 @@ import { segmentById, type Route } from "@/lib/routes";
 import RouteMapFallback from "./RouteMapFallback";
 import { useTileSources } from "../map/tiles";
 import ContourOverlay from "../map/ContourOverlay";
+import { useSettings } from "../settings/settings";
 
 export type RouteMapProps = {
   route: Route | null;
@@ -128,6 +129,9 @@ export default function RouteMap(props: RouteMapProps) {
     pulseNodeId,
   } = props;
   const tiles = useTileSources();
+  // High contrast: darker, thicker trail lines.
+  const { contrast } = useSettings();
+  const boost = contrast ? 2 : 0;
   const [zoom, setZoom] = useState(12);
 
   if (tiles.failed) return <RouteMapFallback {...props} />;
@@ -208,9 +212,13 @@ export default function RouteMap(props: RouteMapProps) {
                     ? COLORS.route
                     : isOption
                       ? COLORS.option
-                      : COLORS.base,
-                weight: isPreview ? 8 : inRoute ? 6 : isOption ? 5 : 3,
-                opacity: inRoute || isOption || isPreview ? 0.95 : 0.55,
+                      : contrast
+                        ? "#2b2d29"
+                        : COLORS.base,
+                weight:
+                  (isPreview ? 8 : inRoute ? 6 : isOption ? 5 : 3) + boost,
+                opacity:
+                  inRoute || isOption || isPreview || contrast ? 0.95 : 0.55,
                 dashArray:
                   isOption && !inRoute && !isPreview ? "8 6" : undefined,
               }}

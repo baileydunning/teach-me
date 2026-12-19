@@ -17,6 +17,7 @@ import { type NeedlesSite } from "@/content/needles";
 import MapFallback from "./MapFallback";
 import { useTileSources } from "./tiles";
 import ContourOverlay from "./ContourOverlay";
+import { useSettings } from "../settings/settings";
 import {
   bounds as networkBounds,
   network,
@@ -47,6 +48,7 @@ function pinIcon(letter: string, selected: boolean) {
  */
 export default function TopoMap({ sites, selectedId, onSelect }: Props) {
   const tiles = useTileSources();
+  const { contrast } = useSettings();
 
   // Dragging is limited to the whole Needles trail network, not just the markers.
   const [[south, west], [north, east]] = networkBounds(network.segments);
@@ -114,8 +116,8 @@ export default function TopoMap({ sites, selectedId, onSelect }: Props) {
             interactive={false}
             pathOptions={{
               color: "#22402f",
-              weight: 2.5,
-              opacity: 0.7,
+              weight: contrast ? 4 : 2.5,
+              opacity: contrast ? 1 : 0.7,
               dashArray: "6 5",
             }}
           />

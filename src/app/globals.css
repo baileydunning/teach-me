@@ -13,6 +13,9 @@
   --color-rock-pale: #f1d9cc;
   --color-contour: #8a5a3c;
   --color-line: #cfc4ae;
+  --color-water: #2f5f86;
+  /* Light text over the header photos. Not changed by the dark theme. */
+  --color-snow: #f4eee2;
 
   --font-serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --font-sans:
@@ -90,9 +93,9 @@ input[type="range"].topo-range::-moz-range-thumb {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--color-paper);
-  border: 2px solid var(--color-forest);
-  color: var(--color-forest);
+  background: var(--map-paper);
+  border: 2px solid var(--map-forest);
+  color: var(--map-forest);
   font: 700 15px/1 var(--font-sans);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
 }
@@ -102,19 +105,19 @@ input[type="range"].topo-range::-moz-range-thumb {
   width: 34px;
   height: 18px;
   border-radius: 3px;
-  background: var(--color-paper);
-  border: 1.5px solid var(--color-forest);
-  color: var(--color-forest);
+  background: var(--map-paper);
+  border: 1.5px solid var(--map-forest);
+  color: var(--map-forest);
   font: 700 10px/1 var(--font-sans);
 }
 .site-pin[data-selected="true"] {
-  background: var(--color-rock);
-  border-color: var(--color-paper);
+  background: var(--map-rock);
+  border-color: var(--map-paper);
   color: #fff;
 }
 .leaflet-container {
   font-family: var(--font-sans);
-  background: var(--color-paper-deep);
+  background: #ebe2d0;
 }
 .leaflet-marker-icon:focus-visible .site-pin {
   outline: 3px solid var(--color-rock);
@@ -210,7 +213,7 @@ input[type="range"].topo-range::-moz-range-thumb {
   padding: 1px 5px;
   border-radius: 3px;
   background: rgb(255 255 255 / 0.85);
-  color: var(--color-forest);
+  color: var(--map-forest);
   font: 600 12px/1.3 var(--font-sans);
 }
 .place-label-water {
@@ -225,7 +228,7 @@ input[type="range"].topo-range::-moz-range-thumb {
   width: 24px;
   height: 24px;
   border-radius: 9999px;
-  border: 3px solid var(--color-rock);
+  border: 3px solid var(--map-rock);
   background: rgb(164 72 42 / 0.15);
 }
 .pulse-ring::after {
@@ -233,7 +236,7 @@ input[type="range"].topo-range::-moz-range-thumb {
   position: absolute;
   inset: -3px;
   border-radius: 9999px;
-  border: 3px solid var(--color-rock);
+  border: 3px solid var(--map-rock);
   animation: pulse-ring 1.4s ease-out infinite;
 }
 @keyframes pulse-ring {
@@ -252,4 +255,91 @@ input[type="range"].topo-range::-moz-range-thumb {
     transform: scale(1.6);
     opacity: 0.6;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Display settings (the gear menu). The attributes on <html> are set by
+   src/components/settings: before first paint by an inline script, then by
+   React when a setting changes.
+   ------------------------------------------------------------------------- */
+
+/* Map overlays keep the light map palette in every theme, because the
+   topographic tiles underneath are always light. */
+:root {
+  --map-paper: #f4eee2;
+  --map-forest: #22402f;
+  --map-rock: #a4482a;
+}
+
+html[data-theme="dark"] {
+  --color-paper: #121a16;
+  --color-paper-deep: #1b2520;
+  --color-ink: #ece6d8;
+  --color-ink-soft: #b9b4a6;
+  --color-forest: #a7cfb2;
+  --color-forest-soft: #86b394;
+  --color-sage: #6f8064;
+  --color-sage-pale: #23312a;
+  --color-rock: #ea916d;
+  --color-rock-pale: #3d251c;
+  --color-contour: #c9a07f;
+  --color-line: #3c4a43;
+  --color-water: #8fbde6;
+}
+html[data-theme="dark"] .topo-texture {
+  background-image: none;
+}
+/* The maps stay light; a frame keeps them from glaring against the dark page. */
+html[data-theme="dark"] .leaflet-container {
+  outline: 1px solid var(--color-line);
+}
+
+html[data-contrast="high"] {
+  --color-ink: #000;
+  --color-ink-soft: #1d211f;
+  --color-forest: #10291c;
+  --color-forest-soft: #1d3d2a;
+  --color-rock: #8a3216;
+  --color-line: #5d5442;
+}
+html[data-contrast="high"][data-theme="dark"] {
+  --color-paper: #000;
+  --color-paper-deep: #0c0f0d;
+  --color-ink: #fff;
+  --color-ink-soft: #e4e0d6;
+  --color-forest: #c5ecd0;
+  --color-forest-soft: #a9dbb7;
+  --color-rock: #ffb08f;
+  --color-line: #a8b2ab;
+}
+
+html[data-text-size="large"] {
+  font-size: 112.5%;
+}
+html[data-text-size="larger"] {
+  font-size: 125%;
+}
+
+html[data-font="readable"] {
+  --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-serif: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+html[data-font="readable"] .italic {
+  font-style: normal;
+}
+
+/* Skip link: hidden until focused with the keyboard. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -10rem;
+  z-index: 2000;
+  padding: 0.75rem 1rem;
+  border-radius: 0.25rem;
+  background: var(--color-forest);
+  color: var(--color-paper);
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 1rem;
 }

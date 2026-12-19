@@ -5,10 +5,11 @@ import { network } from "@/content/network";
 import {
   M_PER_MILE,
   formatHours,
-  formatMiles,
   haversineMeters,
   planningHours,
 } from "@/lib/geo";
+import { distanceUnit, formatDistance, paceLabel } from "@/lib/units";
+import { useSettings } from "../settings/settings";
 import { segmentById } from "@/lib/routes";
 import {
   Caption,
@@ -27,6 +28,12 @@ type Props = { answer: number | null; onAnswer: (miles: number) => void };
 
 /** Reading a scale bar, then comparing straight-line and trail distance on a real trail. */
 export default function DistanceLesson({ answer, onAnswer }: Props) {
+  const { units } = useSettings();
+  const metric = units === "metric";
+  const unit = distanceUnit(units);
+  // Meters per displayed unit, and how many units the scale bar shows.
+  const unitM = metric ? 1000 : M_PER_MILE;
+  const barUnits = metric ? 2 : 1;
   const seg = segmentById(network, SEGMENT_ID);
   const { path, start, end, H, pxPerMile, straightM } = useMemo(() => {
     const lats = seg.geometry.map((p) => p[0]);
@@ -63,13 +70,16 @@ export default function DistanceLesson({ answer, onAnswer }: Props) {
     };
   }, [seg]);
 
-  const straightMi = Math.round((straightM / M_PER_MILE) * 10) / 10;
+  const round1 = (v: number) => Math.round(v * 10) / 10;
+  const straightMi = round1(straightM / unitM);
+  const trailUnits = round1(seg.lengthM / unitM);
   const options = [
-    0.5,
+    metric ? 0.8 : 0.5,
     straightMi,
-    Math.round((seg.lengthM / M_PER_MILE) * 10) / 10,
-    3.5,
+    trailUnits,
+    metric ? 5.6 : 3.5,
   ];
+  const pxPerUnit = (pxPerMile * unitM) / M_PER_MILE;
   const correct = answer === straightMi;
   const extra = Math.round((seg.lengthM / straightM - 1) * 100);
 
@@ -121,7 +131,7 @@ export default function DistanceLesson({ answer, onAnswer }: Props) {
                   onClick={() => onAnswer(mi)}
                 >
                   <span className="w-full text-center font-semibold">
-                    {mi} mi
+                    {mi} {unit}
                   </span>
                 </ChoiceButton>
               ))}
@@ -134,18 +144,18 @@ export default function DistanceLesson({ answer, onAnswer }: Props) {
                 (correct ? (
                   <>
                     <p>
-                      The ends are about {straightMi} mi apart as the crow
+                      The ends are about {straightMi} {unit} apart as the crow
                       flies. But the trail winds, so you would walk{" "}
-                      {formatMiles(seg.lengthM)}, about {extra}% farther.
+                      {formatDistance(seg.lengthM, units)}, about {extra}%
+                      farther.
                     </p>
                     <p>
-                      At the NPS planning pace of 2 miles per hour, that is
+                      At the NPS planning pace of {paceLabel(units)}, that is
                       about {formatHours(planningHours(seg.lengthM))} of
                       walking, before breaks.
                     </p>
                   </>
-                ) : answer ===
-                  Math.round((seg.lengthM / M_PER_MILE) * 10) / 10 ? (
+                ) : answer === trailUnits ? (
                   <p>
                     That is the length along the winding trail. The question
                     asks for the straight line between the two ends. Lay the
@@ -166,7 +176,7 @@ export default function DistanceLesson({ answer, onAnswer }: Props) {
             viewBox={`0 0 ${W} ${H}`}
             className="w-full rounded-sm border border-line bg-paper"
             role="img"
-            aria-label={`The North Connector Trail drawn to scale. Its two ends are joined by a dashed straight line. A scale bar shows one mile, divided into quarters. The straight line is about ${straightMi} miles long.`}
+            aria-label={`The North Connector Trail drawn to scale. Its two ends are joined by a dashed straight line. A scale bar shows ${metric ? "two kilometers" : "one mile"}, divided into quarters. The straight line is about ${straightMi} ${metric ? "kilometers" : "miles"} long.`}
           >
             <line
               x1={start.x}
@@ -206,7 +216,7 @@ export default function DistanceLesson({ answer, onAnswer }: Props) {
               N ↑
             </text>
 
-            {/* Scale bar: one mile in quarters */}
+            {/* Scale bar: one mile (or two kilometers) in quarters */}
             <g
               transform={`translate(${PAD} ${H - 28})`}
               fontSize={11}
@@ -215,18 +225,18 @@ export default function DistanceLesson({ answer, onAnswer }: Props) {
               {[0, 1, 2, 3].map((q) => (
                 <rect
                   key={q}
-                  x={(q * pxPerMile) / 4}
+                  x={(q * pxPerUnit * barUnits) / 4}
                   y={0}
-                  width={pxPerMile / 4}
+                  width={(pxPerUnit * barUnits) / 4}
                   height={7}
                   fill={q % 2 ? "var(--color-paper)" : "var(--color-ink)"}
                   stroke="var(--color-ink)"
                   strokeWidth={0.8}
                 />
               ))}
-              {[0, 0.5, 1].map((mi) => (
-                <text key={mi} x={mi * pxPerMile} y={22} textAnchor="middle">
-                  {mi === 1 ? "1 mi" : mi}
+              {[0, barUnits / 2, barUnits].map((v) => (
+                <text key={v} x={v * pxPerUnit} y={22} textAnchor="middle">
+                  {v === barUnits ? `${v} ${unit}` : v}
                 </text>
               ))}
             </g>

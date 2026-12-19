@@ -3,6 +3,8 @@ import type { RefObject } from "react";
 import { lessons } from "@/content/lessons";
 import { welcomePhoto } from "@/content/photos";
 import { Brand } from "./ui";
+import SettingsButton from "./settings/SettingsButton";
+import ReadAloud from "./settings/ReadAloud";
 
 type Props = {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -11,7 +13,7 @@ type Props = {
 
 export default function Welcome({ headingRef, onStart }: Props) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div id="welcome-screen" className="flex min-h-screen flex-col">
       <section
         className="relative isolate overflow-hidden bg-forest"
         aria-labelledby="welcome-title"
@@ -32,7 +34,10 @@ export default function Welcome({ headingRef, onStart }: Props) {
         />
 
         <div className="mx-auto flex min-h-[78vh] max-w-6xl flex-col px-4 py-5 sm:px-6">
-          <Brand inverted />
+          <div className="flex items-center justify-between gap-4">
+            <Brand inverted />
+            <SettingsButton inverted />
+          </div>
           <div className="mt-auto max-w-3xl pt-24 pb-6">
             <p className="text-sm font-semibold tracking-wide text-[#f4c9b4] uppercase">
               Trip prep: the Needles District, Canyonlands
@@ -41,20 +46,23 @@ export default function Welcome({ headingRef, onStart }: Props) {
               id="welcome-title"
               ref={headingRef}
               tabIndex={-1}
-              className="mt-3 font-serif text-5xl leading-[1.02] font-semibold text-paper outline-none sm:text-7xl"
+              className="mt-3 font-serif text-5xl leading-[1.02] font-semibold text-snow outline-none sm:text-7xl"
             >
               Finding Your Way
             </h1>
-            <p className="mt-4 font-serif text-xl text-paper/90 italic sm:text-2xl">
+            <p className="mt-4 font-serif text-xl text-snow/90 italic sm:text-2xl">
               Learn to read the landscape before you set foot on the trail.
             </p>
-            <button
-              type="button"
-              onClick={onStart}
-              className="mt-8 min-h-12 rounded-full bg-paper px-8 text-lg font-semibold text-forest transition-colors hover:bg-rock-pale"
-            >
-              Start exploring<span aria-hidden="true"> →</span>
-            </button>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={onStart}
+                className="min-h-12 rounded-full bg-snow px-8 text-lg font-semibold text-[#22402f] transition-colors hover:bg-[#f1d9cc]"
+              >
+                Start exploring<span aria-hidden="true"> →</span>
+              </button>
+              <ReadAloud targetId="welcome-screen" inverted />
+            </div>
           </div>
         </div>
       </section>

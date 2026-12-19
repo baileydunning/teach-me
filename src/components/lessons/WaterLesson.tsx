@@ -5,12 +5,13 @@ import {
   NEEDLES_MAX_GROUP,
   NPS_MIN_LITERS_PER_DAY,
   formatLiters,
-  formatPounds,
   planWater,
 } from "@/lib/water";
 import type { Route } from "@/lib/routes";
 import { Feedback, LessonLayout, Lead, TryThis } from "../ui";
 import WaterSources, { type WaterPlanChoice } from "./WaterSources";
+import { formatWeight } from "@/lib/units";
+import { useSettings } from "../settings/settings";
 
 export type WaterSettings = {
   nights: number;
@@ -81,6 +82,7 @@ export default function WaterLesson({
   planChoice,
   onPlanChoice,
 }: Props) {
+  const { units } = useSettings();
   const plan = planWater({
     nights: settings.nights,
     people: settings.people,
@@ -157,7 +159,7 @@ export default function WaterLesson({
                 title={
                   plan.belowNpsMinimum
                     ? "Below the NPS minimum"
-                    : `${formatPounds(plan.poundsPerPerson)} of water in each pack`
+                    : `${formatWeight(plan.poundsPerPerson, units)} of water in each pack`
                 }
               >
                 {plan.belowNpsMinimum ? (
@@ -168,8 +170,9 @@ export default function WaterLesson({
                 ) : (
                   <p>
                     Each extra night adds {formatLiters(settings.litersPerDay)}{" "}
-                    and about {formatPounds(settings.litersPerDay * 2.20462)}{" "}
-                    per person, before food, shelter and the rest of your gear.
+                    and about{" "}
+                    {formatWeight(settings.litersPerDay * 2.20462, units)} per
+                    person, before food, shelter and the rest of your gear.
                   </p>
                 )}
               </Feedback>
@@ -182,7 +185,10 @@ export default function WaterLesson({
                 ["Trip length", `${plan.days} days`],
                 ["Water per person", formatLiters(plan.litersPerPerson)],
                 ["Water for the group", formatLiters(plan.litersForGroup)],
-                ["Water weight per person", formatPounds(plan.poundsPerPerson)],
+                [
+                  "Water weight per person",
+                  formatWeight(plan.poundsPerPerson, units),
+                ],
               ].map(([label, value]) => (
                 <div key={label} className="bg-paper p-3">
                   <dt className="text-sm text-ink-soft">{label}</dt>
@@ -238,7 +244,7 @@ export default function WaterLesson({
               </div>
               <figcaption className="mt-2 text-sm text-ink-soft">
                 Each bottle is one liter, per person. One liter of water weighs
-                about 2.2 lb.
+                {units === "metric" ? " 1 kg." : " about 2.2 lb."}
               </figcaption>
             </figure>
 

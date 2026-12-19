@@ -57,8 +57,19 @@ test("the settings dialog works from the keyboard and returns focus", async ({
   const dialog = page.getByRole("dialog", { name: "Display settings" });
   await expect(dialog).toBeVisible();
   // Choose Dark with the keyboard: Tab into the theme radios, arrow to Dark.
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  // Browsers differ on where focus starts in a modal dialog (Chromium focuses
+  // the dialog, Firefox the Done button), so Tab until a theme radio has focus.
+  const themeFocused = () =>
+    page.evaluate(
+      () =>
+        (document.activeElement as HTMLInputElement | null)?.name?.endsWith(
+          "-theme",
+        ) ?? false,
+    );
+  for (let i = 0; i < 5 && !(await themeFocused()); i++) {
+    await page.keyboard.press("Tab");
+  }
+  expect(await themeFocused(), "a theme radio has focus").toBe(true);
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

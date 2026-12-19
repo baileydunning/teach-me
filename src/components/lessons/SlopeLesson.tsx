@@ -176,6 +176,10 @@ export default function SlopeLesson({
                 This hillside always climbs {GAIN_FT} ft, crossing six contour
                 lines 40 ft apart. Only the horizontal distance changes.
               </p>
+            </>
+          }
+          control={
+            <>
               <TryThis>
                 Stretch and squeeze the slope. Watch the spacing and the side
                 profile together.

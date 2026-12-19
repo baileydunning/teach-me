@@ -37,23 +37,58 @@ export function Brand({ inverted = false }: { inverted?: boolean }) {
  */
 export function LessonLayout({
   aside,
+  control,
+  afterControl,
   children,
   below,
 }: {
   aside: ReactNode;
+  /**
+   * The lesson's main interactive control (a slider and its readout). On wide
+   * screens it sits in the side column after `aside`; on small screens it moves
+   * directly under the diagram so the two can be seen together.
+   */
+  control?: ReactNode;
+  /** Side-column content that follows `control`. Only used with `control`. */
+  afterControl?: ReactNode;
   children: ReactNode;
   below?: ReactNode;
 }) {
-  return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-x-12">
-      <div className="order-2 space-y-5 lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1">
-        {aside}
+  if (!control) {
+    return (
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-x-12">
+        <div className="order-2 space-y-5 lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          {aside}
+        </div>
+        <div className="order-1 min-w-0 lg:order-none lg:col-start-2 lg:row-start-1">
+          {children}
+        </div>
+        {below && (
+          <div className="order-3 min-w-0 lg:order-none lg:col-start-2 lg:row-start-2">
+            {below}
+          </div>
+        )}
       </div>
-      <div className="order-1 min-w-0 lg:order-none lg:col-start-2 lg:row-start-1">
+    );
+  }
+
+  // Small screens: one flex column where the side column's wrapper is
+  // `display: contents`, so its parts can be reordered around the diagram:
+  // diagram, control, aside, afterControl, below. Wide screens: the usual grid.
+  return (
+    <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-x-12">
+      <div className="contents lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block lg:space-y-5">
+        <div className="order-3 space-y-5">{aside}</div>
+        <div className="order-2 -mt-3 space-y-5 lg:mt-0">{control}</div>
+        {afterControl && (
+          <div className="order-4 space-y-5">{afterControl}</div>
+        )}
+      </div>
+      <div className="order-1 min-w-0 lg:col-start-2 lg:row-start-1">
         {children}
       </div>
       {below && (
-        <div className="order-3 min-w-0 lg:order-none lg:col-start-2 lg:row-start-2">
+        <div className="order-5 min-w-0 lg:col-start-2 lg:row-start-2">
           {below}
         </div>
       )}

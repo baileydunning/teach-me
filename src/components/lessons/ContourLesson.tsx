@@ -81,6 +81,10 @@ export default function ContourLesson({ elevation, onElevationChange }: Props) {
             top view is how a map shows it, from above. The bottom view slices
             the same dome from west to east.
           </p>
+        </>
+      }
+      control={
+        <>
           <TryThis>
             Move the slider and watch the same elevation light up in both views.
           </TryThis>
@@ -123,7 +127,10 @@ export default function ContourLesson({ elevation, onElevationChange }: Props) {
               {formatFeet(elevation)}. Everything outside it is lower.
             </p>
           </div>
-
+        </>
+      }
+      afterControl={
+        <>
           <details className="rounded-sm border border-line p-3">
             <summary className="cursor-pointer font-semibold text-forest">
               Notice anything about the spacing?

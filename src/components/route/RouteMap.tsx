@@ -51,7 +51,9 @@ function FitToFocus({ focus }: { focus: L.LatLngBounds | null }) {
   const map = useMap();
   const key = focus?.toBBoxString() ?? "";
   useEffect(() => {
-    if (focus) map.fitBounds(focus.pad(0.15), { maxZoom: 15, animate: true });
+    // Not animated: if the learner moves on mid-animation, Leaflet's zoom
+    // animation fires after the map is removed and throws (_leaflet_pos).
+    if (focus) map.fitBounds(focus.pad(0.15), { maxZoom: 15, animate: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, key]);
   return null;
@@ -91,7 +93,7 @@ function Pulse({ nodeId }: { nodeId: string }) {
   const node = network.nodes.find((n) => n.id === nodeId);
   useEffect(() => {
     if (node && !map.getBounds().pad(-0.05).contains([node.lat, node.lon]))
-      map.panTo([node.lat, node.lon]);
+      map.panTo([node.lat, node.lon], { animate: false });
   }, [map, node]);
   if (!node) return null;
   return (
